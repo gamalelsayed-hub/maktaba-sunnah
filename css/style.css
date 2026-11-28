@@ -551,6 +551,7 @@ body.dark .ap-body h4, body.dark .ap-gh dt { color: #8fd8a8; }
 .mp-basm { text-align: center; font-size: .95em; }
 .mp-num { text-align: center; font-size: 13px; color: #7a5b12; border-top: 1px solid rgba(201,162,39,.5); margin-top: 4px; padding-top: 2px; }
 .mp-tools { margin-top: 10px; }
+.mp-sheet + .mp-sheet { margin-top: 16px; padding-top: 14px; border-top: 2px dashed rgba(201,162,39,.7); }
 body.dark .mp-wrap { background: #1a1d17; color: #ece7d6; box-shadow: 0 0 0 4px #1a1d17, 0 0 0 6px rgba(110,200,140,.5); }
 body.dark .mp-n, body.dark .mp-head { color: #8fd8a8; }
 body.dark .mp-w.sel { background: rgba(224,180,90,.3); }
