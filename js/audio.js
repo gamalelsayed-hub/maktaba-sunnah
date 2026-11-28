@@ -44,6 +44,7 @@
     { id: 'myvoice', n: 'الشيخ جمال السيد', d: 'رواية حفص — آيةً آية', era: 'mine', mine: true, src: [] },
     // قرّاء تلاواتهم متاحة بالسورة كاملة (لا آية آية): للاستماع فقط، بلا تتبّع الآيات ولا تكرار الآية
     { id: 'islam-sobhi', n: 'إسلام صبحي', d: 'مرتّل — بالسورة كاملة', era: 'full', full: true, base: 'https://cdn.mp3quran.net/download/audio/islam-sobhi/r1/', miss: [37, 39, 40, 45, 65] },
+    { id: 'sufi', n: 'عبد الرشيد صوفي', d: 'مرتّل — حفص عن عاصم — بالسورة كاملة', era: 'full', full: true, base: 'https://server16.mp3quran.net/soufi/Rewayat-Hafs-A-n-Assem/' },
     { id: 'mosaad', n: 'عبد الرحمن مسعد', d: 'سور مختارة — بالسورة كاملة', era: 'full', full: true, base: 'https://archive.org/download/010_20221110/', only: [10, 19, 23, 29, 32, 49, 73, 78, 87, 88, 100, 107] },
   ];
   // سور القارئ المتاحة (لقرّاء السورة الكاملة)
