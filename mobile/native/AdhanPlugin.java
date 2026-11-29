@@ -1,6 +1,9 @@
 package org.waqf.maktabasunnah;
 
+import android.appwidget.AppWidgetManager;
+import android.content.ComponentName;
 import android.content.Context;
+import android.os.Build;
 import android.content.Intent;
 import androidx.core.content.ContextCompat;
 import com.getcapacitor.JSArray;
@@ -135,6 +138,33 @@ public class AdhanPlugin extends Plugin {
             try { ctx.startService(i); } catch (Exception ignored) { }
         }
         call.resolve();
+    }
+
+    // إضافة الودجت للشاشة الرئيسية بنافذة تأكيد من النظام (أندرويد 8+)
+    @PluginMethod
+    public void canPinWidget(PluginCall call) {
+        JSObject r = new JSObject();
+        boolean ok = false;
+        try {
+            if (Build.VERSION.SDK_INT >= 26) ok = getContext().getSystemService(AppWidgetManager.class).isRequestPinAppWidgetSupported();
+        } catch (Exception ignored) { }
+        r.put("supported", ok);
+        call.resolve(r);
+    }
+
+    @PluginMethod
+    public void pinWidget(PluginCall call) {
+        JSObject r = new JSObject();
+        boolean ok = false;
+        try {
+            if (Build.VERSION.SDK_INT >= 26) {
+                Context ctx = getContext();
+                AppWidgetManager m = ctx.getSystemService(AppWidgetManager.class);
+                if (m.isRequestPinAppWidgetSupported()) ok = m.requestPinAppWidget(new ComponentName(ctx, PrayerWidget.class), null, null);
+            }
+        } catch (Exception ignored) { }
+        r.put("requested", ok);
+        call.resolve(r);
     }
 
     @PluginMethod

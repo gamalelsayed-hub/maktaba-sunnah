@@ -31,7 +31,24 @@
     const d = document.createElement('div'); d.className = 'pl-extra'; d.innerHTML = html;
     const cont = el.querySelector('[data-blk=cont]'); (cont || hero).after(d);
   }
-  const afterRoute = (el, name) => { try { track(el, name); if (name === 'home') homeExtras(el); } catch (e) { } };
+  // ---------- إضافة الودجت للشاشة الرئيسية (أندرويد) ----------
+  const ADH = () => window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.Adhan;
+  async function pinUI(host) {
+    const a = ADH(); if (!host || !a || !a.canPinWidget || host.dataset.pin) return; host.dataset.pin = 1;
+    let ok = false; try { ok = (await a.canPinWidget()).supported; } catch (e) { }
+    if (!ok) { host.innerHTML = '<div class="muted" style="font-size:12.5px">لإضافة الودجت: اضغط مطولاً على الشاشة الرئيسية ← الأدوات ← «زاد الأسرة المسلمة».</div>'; return; }
+    host.innerHTML = '<button class="btn primary" data-pinwidget="1" style="width:100%">📲 إضافة إلى الشاشة الرئيسية</button>';
+  }
+  document.addEventListener('click', async e => {
+    const b = e.target.closest && e.target.closest('[data-pinwidget]'); if (!b) return;
+    try { const r = await ADH().pinWidget(); if (window.APP) APP.toast(r && r.requested ? 'أكّد الإضافة في النافذة التي ظهرت' : 'تعذّرت الإضافة، أضفه يدوياً: ضغط مطوّل على الشاشة ← الأدوات'); } catch (x) { if (window.APP) APP.toast('تعذّرت الإضافة، أضفه يدوياً من الأدوات'); }
+  });
+  function pinPrayer(el) {
+    if (!ADH() || el.querySelector('#plPinBox')) return;
+    const h = el.querySelector('h1, h2'); if (!h) return;
+    const d = document.createElement('div'); d.id = 'plPinBox'; d.style.margin = '8px 0'; h.after(d);
+  }
+  const afterRoute = (el, name) => { try { track(el, name); if (name === 'home') homeExtras(el); if (name === 'prayer') pinPrayer(el); pinUI(el.querySelector('#plPinBox')); } catch (e) { } };
 
   // ---------- شارة بلا اتصال ----------
   const badge = document.createElement('div'); badge.className = 'pl-off'; badge.setAttribute('role', 'status'); badge.hidden = true;
