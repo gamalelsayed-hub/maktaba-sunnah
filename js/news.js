@@ -90,6 +90,8 @@
     await load(); badge();
     const fresh = msgs().filter(m => !seen().has(m.id) && m.popup !== false);
     if (!fresh.length) return;
+    // لا نزاحم المستخدم الجديد: لا رسائل منبثقة قبل أن ينهي الجولة التعريفية (الرسائل تبقى في صندوق الوارد)
+    try { if (!localStorage.getItem('tour-done')) return; } catch (e) { }
     const tryShow = () => { const md = document.getElementById('modal'); if ((md && !md.classList.contains('hidden')) || document.body.classList.contains('learn-mode')) { setTimeout(tryShow, 8000); return; } popup(fresh.slice(0, 3)); };
     tryShow();
   }, 6000);
