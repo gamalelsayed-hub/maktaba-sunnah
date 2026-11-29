@@ -34,6 +34,7 @@ public class AdhanPlugin extends Plugin {
     public void widgetTimes(PluginCall call) {
         JSArray items = call.getArray("items");
         PrayerWidget.save(getContext(), items != null ? items.toString() : "[]", call.getString("place", ""), call.getBoolean("times", true), call.getBoolean("buttons", true), call.getBoolean("notif", false));
+        getContext().getSharedPreferences("adhan", Context.MODE_PRIVATE).edit().putBoolean("screen", call.getBoolean("screen", true)).putBoolean("flip", call.getBoolean("flip", true)).apply();
         call.resolve();
     }
 
@@ -44,6 +45,9 @@ public class AdhanPlugin extends Plugin {
         i.putExtra("title", "🕌 تجربة الأذان");
         i.putExtra("body", "اضغط «إيقاف» لإيقافه");
         i.putExtra("fajr", call.getBoolean("fajr", false));
+        i.putExtra("direct", true);
+        i.putExtra("name", call.getBoolean("fajr", false) ? "الفجر" : "الظهر");
+        i.putExtra("time", new java.text.SimpleDateFormat("h:mm a", new java.util.Locale("ar", "SA")).format(new java.util.Date()));
         if (call.getString("voice") != null) i.putExtra("voice", call.getString("voice"));
         try { ContextCompat.startForegroundService(ctx, i); call.resolve(); }
         catch (Exception e) { call.reject(e.getMessage()); }

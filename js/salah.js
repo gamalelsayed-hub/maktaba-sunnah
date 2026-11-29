@@ -145,7 +145,7 @@
         for (const p of FIVE) items.push({ n: NAMES[p], at: t[p].getTime() });
       }
       let w = {}; try { w = (JSON.parse(localStorage.getItem('cz-v1') || '{}')).widget || {}; } catch (e) { }
-      AD.widgetTimes({ items, place: c.place || '', times: w.times !== false, buttons: w.buttons !== false, notif: w.notif === true }).catch(() => { });
+      AD.widgetTimes({ items, place: c.place || '', times: w.times !== false, buttons: w.buttons !== false, notif: w.notif === true, screen: w.screen !== false, flip: w.flip !== false }).catch(() => { });
     } catch (e) { }
   }
   NOTIFY.register('prayer', async () => {

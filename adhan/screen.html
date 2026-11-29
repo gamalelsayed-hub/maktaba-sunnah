@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>الأذان</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:#06151a;color:#fff;font-family:system-ui,-apple-system,"Noto Naskh Arabic","Noto Sans Arabic",sans-serif;overflow:hidden}
+#bg{position:fixed;inset:0}
+.scene{position:absolute;inset:0;opacity:0;transition:opacity 2.2s ease;transform:scale(1.04)}
+.scene.on{opacity:1;animation:drift 14s ease-in-out forwards}
+.scene svg{width:100%;height:100%;display:block}
+@keyframes drift{from{transform:scale(1.04) translateY(0)}to{transform:scale(1.14) translateY(-1.5%)}}
+#shade{position:fixed;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.35) 0%,rgba(0,0,0,.15) 30%,rgba(3,12,16,.72) 62%,rgba(3,12,16,.92) 100%)}
+main{position:fixed;inset:0;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top,0px) + 34px) 20px calc(env(safe-area-inset-bottom,0px) + 22px)}
+.top{text-align:center}
+.top .lbl{font-size:15px;opacity:.85;letter-spacing:.3px}
+.top h1{font-size:46px;margin:4px 0 2px;color:#ffe08a;text-shadow:0 2px 14px rgba(0,0,0,.5)}
+.top .sub{font-size:15px;opacity:.9}
+#lines{flex:1;display:flex;flex-direction:column;justify-content:center;gap:9px;text-align:center;padding:10px 4px;min-height:0}
+.ln{font-size:21px;line-height:1.55;opacity:.5;transition:all .5s ease;transform:scale(.96)}
+.ln.cur{opacity:1;color:#ffe08a;font-size:27px;transform:scale(1);text-shadow:0 2px 16px rgba(0,0,0,.6)}
+.ln.done{opacity:.72}
+#bar{height:3px;background:rgba(255,255,255,.18);border-radius:3px;overflow:hidden;margin:6px 6px 14px}
+#bar i{display:block;height:100%;width:0;background:#ffe08a;transition:width .9s linear}
+#stop{width:100%;min-height:64px;border:0;border-radius:36px;background:#d62f3f;color:#fff;font-size:22px;font-weight:700;box-shadow:0 6px 22px rgba(0,0,0,.45)}
+#stop:active{filter:brightness(.88)}
+.hint{text-align:center;font-size:13px;opacity:.78;margin-top:10px}
+#end{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(3,12,16,.78);font-size:30px;color:#ffe08a;text-align:center;padding:30px;line-height:1.7}
+@media (prefers-reduced-motion:reduce){.scene.on{animation:none}}
+</style></head><body>
+<div id="bg"></div><div id="shade"></div>
+<main>
+  <div class="top"><div class="lbl" id="lbl">حان الآن موعد أذان</div><h1 id="nm">الصلاة</h1><div class="sub" id="sub"></div></div>
+  <div id="lines"></div>
+  <div id="bar"><i id="barI"></i></div>
+  <button id="stop" type="button">⏹ إيقاف الأذان</button>
+  <div class="hint" id="hint">أو اقلب الجوال على وجهه لإيقافه</div>
+</main>
+<div id="end">تقبّل الله طاعاتكم 🤲<br><small style="font-size:17px;opacity:.85">اللهم ربّ هذه الدعوة التامة والصلاة القائمة…</small></div>
+<script>
+(function(){
+var q=new URLSearchParams(location.search), name=q.get('n')||'الصلاة', tm=q.get('t')||'', place=q.get('p')||'', fajr=q.get('f')==='1', flip=q.get('flip')!=='0';
+document.getElementById('nm').textContent=name;
+document.getElementById('sub').textContent=[tm,place].filter(Boolean).join(' — ');
+if(!flip) document.getElementById('hint').style.display='none';
+// ---- خلفيات زخرفية أصلية (مساجد وزخارف) بتدرجات ألوان تتبدّل ----
+function dome(x,y,w,h,c){return '<path d="M'+(x-w/2)+','+y+' C'+(x-w/2)+','+(y-h*.9)+' '+(x-w*.18)+','+(y-h)+' '+x+','+(y-h*1.25)+' C'+(x+w*.18)+','+(y-h)+' '+(x+w/2)+','+(y-h*.9)+' '+(x+w/2)+','+y+' Z" fill="'+c+'"/>'+'<rect x="'+(x-1.6)+'" y="'+(y-h*1.25-26)+'" width="3.2" height="26" fill="'+c+'"/><circle cx="'+x+'" cy="'+(y-h*1.25-30)+'" r="4.5" fill="'+c+'"/>';}
+function minaret(x,y,h,c){return '<rect x="'+(x-9)+'" y="'+(y-h)+'" width="18" height="'+h+'" fill="'+c+'"/><rect x="'+(x-13)+'" y="'+(y-h)+'" width="26" height="6" fill="'+c+'"/><rect x="'+(x-8)+'" y="'+(y-h-24)+'" width="16" height="24" fill="'+c+'"/><path d="M'+(x-9)+','+(y-h-24)+' Q'+x+','+(y-h-62)+' '+(x+9)+','+(y-h-24)+' Z" fill="'+c+'"/><circle cx="'+x+'" cy="'+(y-h-60)+'" r="3.4" fill="'+c+'"/>';}
+function arches(y,c,n){var s='';for(var i=0;i<n;i++){var x=20+i*(360/n);s+='<path d="M'+x+','+(y+60)+' L'+x+','+(y+22)+' Q'+(x+18)+','+(y-8)+' '+(x+36)+','+(y+22)+' L'+(x+36)+','+(y+60)+' Z" fill="'+c+'" opacity=".9"/>';}return s;}
+function pattern(id,c){return '<pattern id="'+id+'" width="64" height="64" patternUnits="userSpaceOnUse"><g fill="none" stroke="'+c+'" stroke-width="1.2" opacity=".5"><path d="M32,2 L62,32 L32,62 L2,32 Z"/><path d="M32,14 L50,32 L32,50 L14,32 Z"/><circle cx="32" cy="32" r="6"/><path d="M0,0 L10,10 M64,0 L54,10 M0,64 L10,54 M64,64 L54,54"/></g></pattern>';}
+function sky(g1,g2,g3,id){return '<defs><linearGradient id="'+id+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+g1+'"/><stop offset=".55" stop-color="'+g2+'"/><stop offset="1" stop-color="'+g3+'"/></linearGradient></defs><rect width="400" height="800" fill="url(#'+id+')"/>';}
+function stars(n,seed){var s='',r=seed;for(var i=0;i<n;i++){r=(r*9301+49297)%233280;var x=r/233280*400;r=(r*9301+49297)%233280;var y=r/233280*380;r=(r*9301+49297)%233280;s+='<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+(0.6+r/233280*1.4).toFixed(1)+'" fill="#fff" opacity="'+(0.35+r/233280*0.6).toFixed(2)+'"/>';}return s;}
+function crescent(x,y,r,c){var px=x+r*.35,t=y-r*.93,bt=y+r*.93;return '<path d="M'+px+','+t+' A'+r+','+r+' 0 1 0 '+px+','+bt+' A'+(r*.78)+','+(r*.78)+' 0 1 1 '+px+','+t+' Z" fill="'+c+'"/>';}
+function mosque(c,base){return minaret(52,base,230,c)+minaret(348,base,200,c)+dome(200,base,190,110,c)+dome(120,base,84,52,c)+dome(280,base,84,52,c)+'<rect x="0" y="'+base+'" width="400" height="'+(800-base)+'" fill="'+c+'"/>'+arches(base+6,'rgba(255,214,120,.16)',10);}
+var S=[];
+// 1) ليل أزرق بنجوم وهلال
+S.push('<svg viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice">'+sky('#050d24','#0f2a52','#1b4b6e','k1')+stars(70,7)+crescent(300,130,34,'#ffe9a8')+'<g opacity=".95">'+mosque('#04101a',600)+'</g></svg>');
+// 2) فجر بنفسجي وردي
+S.push('<svg viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice">'+sky('#2b1b52','#8a4a7a','#f2a27a','k2')+stars(28,21)+'<circle cx="110" cy="420" r="150" fill="#ffd9a0" opacity=".18"/><g>'+mosque('#1d0f2e',610)+'</g></svg>');
+// 3) غروب ذهبي
+S.push('<svg viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice">'+sky('#143a4f','#d98a3d','#ffd27a','k3')+'<circle cx="200" cy="470" r="92" fill="#fff0b8" opacity=".9"/><g>'+mosque('#10222c',620)+'</g></svg>');
+// 4) زخرفة هندسية خضراء وذهبية
+S.push('<svg viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice"><defs>'+pattern('pt','#e8c566')+'</defs>'+sky('#06352b','#0b5a45','#0e7357','k4')+'<rect width="400" height="800" fill="url(#pt)"/><g transform="translate(200 300)"><circle r="120" fill="none" stroke="#e8c566" stroke-width="2" opacity=".7"/><circle r="92" fill="none" stroke="#e8c566" stroke-width="1.2" opacity=".6"/><path d="M0,-92 L26,-26 L92,0 L26,26 L0,92 L-26,26 L-92,0 L-26,-26 Z" fill="rgba(232,197,102,.18)" stroke="#e8c566" stroke-width="1.5"/></g><g>'+mosque('#042a21',640)+'</g></svg>');
+var bg=document.getElementById('bg'), els=S.map(function(s,i){var d=document.createElement('div');d.className='scene';d.innerHTML=s;bg.appendChild(d);return d;}), cur=0;
+function show(i){els.forEach(function(e,k){e.classList.toggle('on',k===i);});}
+show(0); setInterval(function(){cur=(cur+1)%els.length;show(cur);},7500);
+// ---- نص الأذان (يتلوّن السطر الحالي بتقدير مدة كل جملة) ----
+var G=[['اللهُ أَكْبَرُ اللهُ أَكْبَرُ',3.2],['اللهُ أَكْبَرُ اللهُ أَكْبَرُ',3.2],['أَشْهَدُ أَنْ لَا إِلَٰهَ إِلَّا اللهُ',2.6],['أَشْهَدُ أَنْ لَا إِلَٰهَ إِلَّا اللهُ',2.6],['أَشْهَدُ أَنَّ مُحَمَّدًا رَسُولُ اللهِ',2.6],['أَشْهَدُ أَنَّ مُحَمَّدًا رَسُولُ اللهِ',2.6],['حَيَّ عَلَى الصَّلَاةِ',2.2],['حَيَّ عَلَى الصَّلَاةِ',2.2],['حَيَّ عَلَى الْفَلَاحِ',2.2],['حَيَّ عَلَى الْفَلَاحِ',2.2]];
+if(fajr){G.push(['الصَّلَاةُ خَيْرٌ مِنَ النَّوْمِ',2.4]);G.push(['الصَّلَاةُ خَيْرٌ مِنَ النَّوْمِ',2.4]);}
+G.push(['اللهُ أَكْبَرُ اللهُ أَكْبَرُ',3]);G.push(['لَا إِلَٰهَ إِلَّا اللهُ',3.2]);
+var tot=G.reduce(function(a,g){return a+g[1];},0), box=document.getElementById('lines'), L=G.map(function(g){var d=document.createElement('div');d.className='ln';d.textContent=g[0];box.appendChild(d);return d;});
+function paint(frac){var acc=0,idx=G.length-1;for(var i=0;i<G.length;i++){acc+=G[i][1]/tot;if(frac<=acc){idx=i;break;}}
+ L.forEach(function(e,k){e.className='ln'+(k===idx?' cur':(k<idx?' done':''));if(k===idx){e.scrollIntoView&&e.scrollIntoView({block:'center',behavior:'smooth'});}});}
+paint(0);
+// ---- المزامنة مع الصوت ----
+var N=window.Native, ended=false;
+function end(){if(ended)return;ended=true;document.getElementById('end').style.display='flex';setTimeout(function(){try{N.close();}catch(e){}},3200);}
+setInterval(function(){
+ if(ended||!N)return; var r=''; try{r=N.pos()+'';}catch(e){return;} var p=r.split('|'), pos=+p[0], dur=+p[1], st=p[2];
+ if(st==='done'){end();return;}
+ if(dur>0&&pos>=0){var f=Math.min(1,pos/dur);paint(f);document.getElementById('barI').style.width=(f*100)+'%';}
+},900);
+document.getElementById('stop').addEventListener('click',function(){try{N.stop();}catch(e){}end();});
+})();
+</script></body></html>

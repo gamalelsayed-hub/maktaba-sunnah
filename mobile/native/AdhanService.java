@@ -21,6 +21,15 @@ public class AdhanService extends Service {
     static final String CH = "adhan_live";
     static final int NID = 7001;
     private MediaPlayer mp;
+    static volatile MediaPlayer cur;
+    static volatile boolean ended = true;
+
+    /** موضع الصوت لشاشة الأذان: «الموضع|المدة|الحالة» */
+    static String posInfo() {
+        MediaPlayer m = cur;
+        try { if (m != null && !ended) return m.getCurrentPosition() + "|" + m.getDuration() + "|play"; } catch (Exception ignored) { }
+        return "0|0|done";
+    }
     private String title = "", body = "";
 
     @Override public IBinder onBind(Intent i) { return null; }
@@ -39,13 +48,21 @@ public class AdhanService extends Service {
         title = intent != null && intent.getStringExtra("title") != null ? intent.getStringExtra("title") : "🕌 الأذان";
         body = intent != null && intent.getStringExtra("body") != null ? intent.getStringExtra("body") : "";
         boolean fajr = intent != null && intent.getBooleanExtra("fajr", false);
+        boolean screen = getSharedPreferences("adhan", MODE_PRIVATE).getBoolean("screen", true);
+        Intent act = new Intent(this, AdhanActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP)
+            .putExtra("name", intent != null && intent.getStringExtra("name") != null ? intent.getStringExtra("name") : title.replaceAll("^.*صلاة\\s*", "").replace("🕌", "").trim())
+            .putExtra("time", intent != null && intent.getStringExtra("time") != null ? intent.getStringExtra("time") : (body.contains(" — ") ? body.substring(body.lastIndexOf(" — ") + 3) : ""))
+            .putExtra("place", intent != null && intent.getStringExtra("place") != null ? intent.getStringExtra("place") : (body.contains(" — ") ? body.substring(0, body.lastIndexOf(" — ")) : getSharedPreferences("widget", MODE_PRIVATE).getString("place", "")))
+            .putExtra("fajr", fajr);
+        PendingIntent ap = PendingIntent.getActivity(this, 2, act, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
 
         Intent stop = new Intent(this, AdhanService.class).setAction(STOP);
         PendingIntent sp = PendingIntent.getService(this, 1, stop, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
         Notification n = new NotificationCompat.Builder(this, CH)
             .setContentTitle(title).setContentText(body)
             .setSmallIcon(R.drawable.ic_stat_notify)
-            .setContentIntent(openApp()).setDeleteIntent(sp)
+            .setContentIntent(screen ? ap : openApp()).setDeleteIntent(sp)
+            .setFullScreenIntent(screen ? ap : null, screen)
             .addAction(0, "⏹ إيقاف الأذان", sp)
             .setOngoing(true).setSilent(true)
             .setPriority(NotificationCompat.PRIORITY_MAX)
@@ -53,6 +70,7 @@ public class AdhanService extends Service {
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC).build();
         if (Build.VERSION.SDK_INT >= 29) startForeground(NID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);
         else startForeground(NID, n);
+        if (screen && intent != null && intent.getBooleanExtra("direct", false)) { try { startActivity(act); } catch (Exception ignored) { } }
 
         release();
         try {
@@ -78,6 +96,7 @@ public class AdhanService extends Service {
             mp.setOnErrorListener((m, w, x) -> { finish(true); return true; });
             mp.prepare();
             mp.start();
+            cur = mp; ended = false;
         } catch (Exception e) { finish(true); }
         return START_NOT_STICKY;
     }
@@ -102,6 +121,7 @@ public class AdhanService extends Service {
     }
 
     private void release() {
+        ended = true; cur = null;
         if (mp != null) { try { mp.stop(); } catch (Exception ignored) { } mp.release(); mp = null; }
     }
 
