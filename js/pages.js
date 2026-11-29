@@ -139,15 +139,15 @@
         <input id="mpGo" type="number" min="1" max="604" value="${page}" class="mp-in" title="رقم الصفحة">
         <a class="btn sm" id="mpA1" href="#/mushaf/${Math.min(N_PAGES, page + 1)}" title="التالية">←</a>
       </div>
-      ${cont && page > 1 ? '<div style="text-align:center;margin-bottom:8px"><button class="btn sm" id="mpUp">↑ الصفحة السابقة</button></div>' : ''}
-      <div class="mp-wrap" id="mpWrap">${cont ? `<section class="mp-sheet" data-p="${page}">${pageHtml(page, lines)}</section>` : pageHtml(page, lines)}</div>
-      ${cont ? '<div id="mpMore" class="muted" style="text-align:center;padding:14px;font-size:12px">…</div>' : ''}
       <div class="row mp-tools" style="gap:6px;flex-wrap:wrap;justify-content:center">
         <button class="btn sm primary" id="mpPlay">▶ استمع للصفحة</button>
         <button class="btn sm" id="mpMode" title="طريقة عرض المصحف">${cont ? '📄 عرض صفحة صفحة' : '📜 عرض متصل'}</button>
         <a class="btn sm" href="#/quran/${lines.find(l => l[0] === 't')[1][0][0]}">📖 عرض السورة بالآيات</a>
         <span class="muted" style="font-size:12px">${cont ? 'مرّر للأسفل لتقرأ المصحف متصلاً، واضغط على آية لتفسيرها' : 'اسحب يميناً ويساراً لتقليب الصفحات، واضغط على آية لتفسيرها'}</span>
       </div>
+      ${cont && page > 1 ? '<div style="text-align:center;margin-bottom:8px"><button class="btn sm" id="mpUp">↑ الصفحة السابقة</button></div>' : ''}
+      <div class="mp-wrap" id="mpWrap">${cont ? `<section class="mp-sheet" data-p="${page}">${pageHtml(page, lines)}</section>` : pageHtml(page, lines)}</div>
+      ${cont ? '<div id="mpMore" class="muted" style="text-align:center;padding:14px;font-size:12px">…</div>' : ''}
       <div class="muted" style="font-size:11.5px;text-align:center;margin-top:6px">تخطيط مصحف المدينة النبوية (604 صفحة). مصحف الأزهر (الصفحة تنتهي في وسط الآية) يُضاف متى توفرت بيانات تخطيطه.</div>`;
     const $ = s => el.querySelector(s);
     const firstT = lines.find(l => l[0] === 't')[1][0];

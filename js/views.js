@@ -96,12 +96,13 @@
     const juz = window.QA ? QA.juzOf(s, 1) : '';
     el.innerHTML = `<div class="surah-nav">${s > 1 ? `<a class="btn sm" href="#/quran/${s - 1}">→ ${esc(AR.SURAHS[s - 2])}</a>` : '<span></span>'}<a class="btn sm" href="#/quran">فهرس السور</a>${s < 114 ? `<a class="btn sm" href="#/quran/${s + 1}">${esc(AR.SURAHS[s])} ←</a>` : '<span></span>'}</div>
       ${ayat.length ? '' : '<div class="warn">هذه السورة لم تُستورد بعد.</div>'}
+      ${ayat.length ? `<div class="mushaf-bar top"><button class="btn sm primary" id="qPlayAll">▶ استمع للسورة</button><button class="btn sm" id="qTj">🎨 ${localStorage.getItem('tj-color') === '1' ? 'إخفاء ألوان التجويد' : 'ألوان التجويد'}</button><button class="btn sm" id="qMean">📝 ${localStorage.getItem('q-mean') === '1' ? 'إخفاء المعاني' : 'المعاني تحت الآيات'}</button><a class="btn sm" href="#/mushaf?s=${s}">📄 بالصفحات</a><a class="btn sm" href="#/tasmee?new=1">📝 اختبر حفظك</a></div>` : ''}
+      ${ayat.length ? '<div class="muted" style="font-size:12px;margin:2px 0 6px">اضغط على أي آية لخياراتها: الاستماع، التفسير، المتشابهات، الحفظ، الهامش.</div>' : ''}
       <div class="mushaf">
         <div class="surah-head"><span>الجزء ${AR.toArabicDigits(juz)}</span><b>سورة ${esc(AR.SURAHS[s - 1])}</b><span>${AR.toArabicDigits(ayat.length)} آية</span></div>
         ${s !== 1 && s !== 9 ? '<div class="basmala">بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ</div>' : ''}
         <div class="mushaf-text quran-text">${ayat.map(a => `<span class="ay ${APP.hlClass(a.id)}" data-card="${a.id}" data-ay="${a.ayah}">${APP.withGharib(esc(s !== 1 && a.ayah === 1 && /^ب\u0651?\u0650سْمِ /.test(a.text) ? a.text.split(' ').slice(4).join(' ') : a.text))}</span><a class="ayah-num" href="#/item/${a.id}">${AR.toArabicDigits(a.ayah)}</a> `).join('')}</div>
-      </div>
-      ${ayat.length ? `<div class="mushaf-bar"><button class="btn primary" id="qPlayAll">▶ استمع للسورة</button><button class="btn" id="qTj">🎨 ${localStorage.getItem('tj-color') === '1' ? 'إخفاء ألوان التجويد' : 'ألوان التجويد'}</button><button class="btn" id="qMean">📝 ${localStorage.getItem('q-mean') === '1' ? 'إخفاء المعاني' : 'المعاني تحت الآيات'}</button><a class="btn" href="#/mushaf?s=${s}">📄 بالصفحات</a><a class="btn" href="#/tasmee?new=1">📝 اختبر حفظك</a><span class="muted" style="font-size:13px">اضغط على أي آية لخياراتها: الاستماع، التفسير، المتشابهات، الحفظ، الهامش</span></div>` : ''}`;
+      </div>`;
     if (window.QA && ayat.length) {
       const from = k => QA.surahAyat(s).slice(k - 1);
       el.querySelector('#qPlayAll').onclick = () => QA.play(from(1));
