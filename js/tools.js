@@ -144,6 +144,8 @@
       <div class="sub">ابحث بكلمة أو موضوع، أو بمرجع مباشر: «البقرة 255» أو «2:255» أو «البخاري 1» أو «أحداث سنة 2 هـ» أو «الغزوات»، أو بالجذر: «جذر: ق ت ل». واكتب «تحريم الربا» أو «ما يحرم في البيع» لتصفية النصوص الدالة على الحكم.</div>
       <form class="filters" id="sf">
         <input type="text" name="q" value="${esc(q)}" placeholder="كلمة البحث" style="flex:1;min-width:220px">
+        <button class="btn primary">بحث</button>
+        <details class="sf-adv" style="flex-basis:100%;width:100%" ${['type', 'grade', 'hukm', 'school', 'book', 'deep', 'deriv', 'loose'].some(k => p[k]) ? 'open' : ''}><summary class="muted" style="cursor:pointer;padding:6px 0">⚙️ تصفية متقدمة (النوع، درجة الحديث، المذهب، الكتاب…)</summary><div class="filters" style="margin-top:6px">
         ${sel('type', Object.entries(TYPE_LABEL), 'كل الأنواع')}
         ${sel('grade', [['sahih', 'الصحيح والحسن فقط'], ['daif', 'الضعيف فقط'], ['mixed', 'المختلف في الحكم عليه']], 'كل درجات الحديث')}
         ${sel('hukm', Object.keys(HUKM_WORDS).map(h => [h, 'ما يدل على ' + h]), 'كل الأحكام')}
@@ -152,7 +154,7 @@
         <label class="row" style="gap:4px"><input type="checkbox" name="deep" value="1" ${p.deep ? 'checked' : ''}> بحث عميق داخل الشروح والتفاسير والمطولات</label>
         <label class="row" style="gap:4px" title="يبحث بجذر كل كلمة ومشتقاتها ومرادفاتها: «صبر» تجد الصابرين واصبروا، و«مرض» تجد السقم والوجع"><input type="checkbox" name="deriv" value="1" ${p.deriv ? 'checked' : ''}> 🌱 بالمشتقات والمرادفات</label>
         <label class="row" style="gap:4px" title="الافتراضي: الكلمة نفسها فقط (الربا، بالربا، والربا). هذا الخيار يوسّع البحث لكل كلمة تحتوي الحروف"><input type="checkbox" name="loose" value="1" ${p.loose ? 'checked' : ''}> بحث موسّع (أجزاء الكلمات)</label>
-        <button class="btn primary">بحث</button>
+      </div></details>
       </form><div id="sr"></div>`;
     if (APP.optHint) APP.optHint(el.querySelector('#sf'));
     $('#sf').onsubmit = e => { e.preventDefault(); const f = new FormData(e.target); const sp = new URLSearchParams([...f].filter(([, v]) => v)); sp.set('nodirect', '1'); location.hash = '#/search?' + sp.toString(); };
@@ -417,7 +419,8 @@
   V.settings = async el => {
     const fs = (await DB.setting('fontSize')) || 17, dark = !!(await DB.setting('dark')), theme = await DB.setting('theme');
     el.innerHTML = `<h1>⚙️ الإعدادات</h1>
-      <div class="card"><h3>نوع العرض</h3><div class="row"><button class="btn ${APP.state.profile === 'aam' ? 'on' : ''}" data-p="aam">🙂 مسلم (مبسط)</button><button class="btn ${APP.state.profile === 'talib' ? 'on' : ''}" data-p="talib">🎓 طالب علم / باحث</button></div></div>
+      <div class="card"><h3>نوع العرض</h3><div class="row"><button class="btn ${APP.state.profile === 'aam' ? 'on' : ''}" data-p="aam">🙂 عرض مبسّط</button><button class="btn ${APP.state.profile === 'talib' ? 'on' : ''}" data-p="talib">🎓 عرض تفصيلي (طالب علم)</button></div></div>
+      <div class="card"><a class="btn primary" href="#/customize">🎛️ تخصيص التطبيق: الاختصارات والأقسام والقراءة</a></div>
       <div class="card"><h3>القراءة</h3><div class="row">حجم الخط: <input type="range" id="fs" min="14" max="28" value="${fs}"> <span id="fsv">${fs}</span></div><label><input type="checkbox" id="dark" ${dark ? 'checked' : ''}> الوضع الليلي</label></div>
       ${window.UPDATER && UPDATER.native ? `<div class="card"><div class="row"><h2 style="margin:0">⬆️ تحديث التطبيق</h2><span class="spacer"></span><span class="muted" id="appVer"></span></div><div class="sub" style="margin:6px 0">يتحقق التطبيق يومياً من وجود نسخة أحدث ويخبرك بها.</div><button class="btn primary" id="chkUp">تحقّق الآن</button></div>` : ''}
       <div class="card"><h3>🎨 ألوان التطبيق</h3><div class="th-sw">${[['emerald', 'زمردي', '#0d5c3f'], ['royal', 'أزرق ملكي', '#1e3a8a'], ['teal', 'فيروزي', '#0f5e66'], ['sand', 'رملي', '#7a4a1d'], ['ruby', 'عنّابي', '#6e1f30'], ['slate', 'رمادي فاخر', '#2f3b4c']].map(([k, n, c]) => `<button data-theme="${k}" class="${(theme || 'emerald') === k ? 'on' : ''}"><i style="background:linear-gradient(135deg,${c},#b0852b)"></i>${n}</button>`).join('')}</div><div class="muted" style="font-size:12px;margin-top:6px">تعمل مع الوضع الليلي أيضاً.</div></div>

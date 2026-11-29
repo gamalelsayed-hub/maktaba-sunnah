@@ -124,7 +124,10 @@
   const SOURCES = {};
   const register = (kind, fn) => { SOURCES[kind] = fn; };
   async function rescheduleAll() {
-    for (const [k, fn] of Object.entries(SOURCES)) { try { await schedule(k, (await fn()) || []); } catch (e) { console.warn('reschedule', k, e); } }
+    let mute = []; try { mute = (JSON.parse(localStorage.getItem('cz-v1') || '{}')).mute || []; } catch (e) { }
+    for (const [k, fn] of Object.entries(SOURCES)) {
+      try { if (k !== 'prayer' && mute.includes(k)) { await schedule(k, []); continue; } await schedule(k, (await fn()) || []); } catch (e) { console.warn('reschedule', k, e); }
+    }
   }
   document.addEventListener('visibilitychange', () => { if (!document.hidden) rescheduleAll(); });
   setInterval(rescheduleAll, 6 * 3600e3);

@@ -30,7 +30,7 @@ public class AdhanPlugin extends Plugin {
     @PluginMethod
     public void widgetTimes(PluginCall call) {
         JSArray items = call.getArray("items");
-        PrayerWidget.save(getContext(), items != null ? items.toString() : "[]", call.getString("place", ""));
+        PrayerWidget.save(getContext(), items != null ? items.toString() : "[]", call.getString("place", ""), call.getBoolean("times", true), call.getBoolean("buttons", true));
         call.resolve();
     }
 

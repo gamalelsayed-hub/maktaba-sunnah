@@ -44,10 +44,13 @@
     const tasksCard = window.TASKS ? await TASKS.homeCard() : '';
     const prTile = APP.nextPrayerTile ? await APP.nextPrayerTile() : '';
     const hr = new Date().getHours(), dkTile = `<a class="tile" href="#/adhkar/${hr >= 3 && hr < 14 ? 'sabah' : 'masa'}"><span class="ic c2">📿</span><b>أذكار ${hr >= 3 && hr < 14 ? 'الصباح' : 'المساء'}</b><small>بعدّاد وتسجيل صوتي — وحصن المسلم كاملاً</small></a>`;
+    let contCard = '';
+    try { const lp = +localStorage.getItem('mushaf-page') || 0; contCard = `<div data-blk="cont"><a class="card" href="#/mushaf/${lp > 0 ? lp : 1}" style="display:flex;gap:12px;align-items:center;margin:10px 0"><span class="cz-ci">📖</span><span style="flex:1"><b>${lp > 1 ? 'أكمل من حيث توقفت' : 'ابدأ القراءة'}</b><br><small class="muted">${lp > 1 ? 'المصحف — الصفحة ' + AR.toArabicDigits(lp) + ' من ٦٠٤' : 'المصحف من أول الفاتحة'}</small></span><span>←</span></a></div>`; } catch (e) { }
+    let recentQ = []; try { recentQ = JSON.parse(localStorage.getItem('recent-q') || '[]').slice(0, 5); } catch (e) { }
     const ADVQ = ['#/khutba', '#/qawaid', '#/sahaba', '#/fiqh', '#/search', '#/talab', '#/rijal', '#/mymushaf'];
     const Q = (href, ic, c, t) => `<a href="${href}"${ADVQ.includes(href) ? ' class="adv"' : ''}><span class="ic ${c}">${ic}</span>${t}</a>`;
     el.innerHTML = `
-      <section class="hero">
+      <section class="hero" data-blk="hero">
         <h1>${me && me.name ? greet + ' يا ' + esc(me.name) : 'السلام عليكم ورحمة الله'}</h1>
         <div class="date">${esc(hijri)}</div>
         ${ayah ? `<div class="ayah-day">﴿${esc(ayah.text)}﴾ <a href="#/item/${ayah.id}">[${esc(AR.SURAHS[ayah.surah - 1])}: ${AR.toArabicDigits(ayah.ayah)}]</a></div>` : ''}
@@ -55,22 +58,23 @@
           ${ayah ? `<button class="btn sm" id="heroPlay">🔊 استمع للآية</button><a class="btn sm" href="#/item/${ayah.id}">📖 تفسيرها</a>` : ''}
           <a class="btn sm gold" href="#/wird">☀️ وردي اليوم</a></div>
       </section>
+      ${contCard}
       ${sampleOnly ? `<div class="warn">المكتبة الآن فيها <b>عينة تجريبية</b> فقط. لاستيراد الكتب كاملة اذهب إلى <a href="#/library">المكتبة وتحميل الكتب</a>.</div>` : ''}
-      ${tasksCard}
-      <div class="grid" style="margin-bottom:6px">${prTile}${dkTile}</div>
-      ${dash}
+      <div data-blk="tasks">${tasksCard}</div>
+      <div class="grid" data-blk="times" style="margin-bottom:6px">${prTile}${dkTile}</div>
+      <div data-blk="dash">${dash}</div>
       <a class="btn" href="#/start" style="margin:6px 0 14px">↩ شاشة البداية: كل أقسام الأسرة</a>
-      <h2>ابدأ من هنا</h2>
+      <div data-blk="quick"><h2>ابدأ من هنا</h2>
       <div class="quick">
         ${Q('#/prayer', '🕌', 'c1', 'المواقيت')}${Q('#/adhkar', '📿', 'c2', 'الأذكار')}${Q('#/adhkar/tasbih', '🧮', 'c3', 'المسبحة')}${Q('#/hijri', '📅', 'c3', 'التقويم والصيام')}${Q('#/zakat', '💰', 'c6', 'الزكاة')}${Q('#/quran', '📖', 'c1', 'المصحف')}${Q('#/mushaf', '📄', 'c1', 'المصحف بالصفحات')}${Q('#/mymushaf', '📕', 'c2', 'مصحفي الخاص')}${Q('#/khatma', '📅', 'c2', 'الختمة')}${Q('#/listen', '🎧', 'c3', 'الاستماع')}${Q('#/tasmee?new=1', '📝', 'c2', 'اختبر حفظك')}${Q('#/tajweed', '🎙️', 'c5', 'التجويد')}
         ${Q('#/hadith', '📜', 'c8', 'الحديث')}${Q('#/ask', '❓', 'c5', 'اسأل عن حكم')}${Q('#/khutba', '🎤', 'c1', 'إعداد خطبة أو درس')}${Q('#/fiqh', '⚖️', 'c6', 'الفقه المقارن')}${Q('#/talab', '🎓', 'c7', 'طلب العلم')}
         ${Q('#/sira', '🕌', 'c1', 'السيرة')}${Q('#/sahaba', '👥', 'c3', 'الصحابة')}${Q('#/qawaid', '🧩', 'c7', 'القواعد')}${Q('#/saved', '⭐', 'c2', 'محفوظاتي')}${Q('#/guide', '📘', 'c3', 'دليل الاستخدام')}
-      </div>
+      </div></div>
       <a class="btn sm simple-only" href="#" id="showAll" style="margin:4px 0 10px">➕ كل الأقسام والأدوات المتقدمة</a>
-      <h2 class="adv">جرّب البحث</h2>
-      <div class="chips adv">${['النية', 'الربا', 'الفاتحة خلف الإمام', 'البقرة 255', 'البخاري 1', 'أحداث سنة 2 هـ', 'الغزوات', 'جذر: ق ر ا', 'صلاة المسافر'].map(s => `<a href="#/search?q=${encodeURIComponent(s)}">${esc(s)}</a>`).join('')}</div>
-      <h2 class="adv">مكتبتك</h2>
-      <div class="stats adv"><div><b>${AR.toArabicDigits(bs.filter(b => b.count).length)}</b>كتاباً مثبتاً</div><div><b>${total.toLocaleString('ar')}</b>نصاً</div><div><b>+١٢٬٠٠٠</b>كتاب للتحميل</div><div><a href="#/library" class="btn sm">📚 المكتبة</a></div></div>`;
+      <div data-blk="chips"><h2 class="adv">${recentQ.length ? '🕘 بحثك الأخير وجرّب' : 'جرّب البحث'}</h2>
+      <div class="chips adv">${[...recentQ, ...['النية', 'الربا', 'الفاتحة خلف الإمام', 'البقرة 255', 'البخاري 1', 'أحداث سنة 2 هـ', 'الغزوات', 'جذر: ق ر ا', 'صلاة المسافر'].filter(x => !recentQ.includes(x))].slice(0, 10).map(s => `<a href="#/search?q=${encodeURIComponent(s)}">${esc(s)}</a>`).join('')}</div></div>
+      <div data-blk="lib"><h2 class="adv">مكتبتك</h2>
+      <div class="stats adv"><div><b>${AR.toArabicDigits(bs.filter(b => b.count).length)}</b>كتاباً مثبتاً</div><div><b>${total.toLocaleString('ar')}</b>نصاً</div><div><b>+١٢٬٠٠٠</b>كتاب للتحميل</div><div><a href="#/library" class="btn sm">📚 المكتبة</a></div></div></div>`;
     if (APP.bindHomeDashboard) APP.bindHomeDashboard(el);
     if (window.TASKS) TASKS.bindHome(el);
     const sa = el.querySelector('#showAll'); if (sa) sa.onclick = e => { e.preventDefault(); document.body.classList.add('show-adv'); };

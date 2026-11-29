@@ -25,8 +25,8 @@ public class PrayerWidget extends AppWidgetProvider {
     static SharedPreferences prefs(Context c) { return c.getSharedPreferences("widget", Context.MODE_PRIVATE); }
 
     /** يحفظ مواقيت الأيام القادمة (يحسبها التطبيق) ثم يحدّث الودجت */
-    static void save(Context c, String json, String place) {
-        prefs(c).edit().putString("times", json).putString("place", place == null ? "" : place).apply();
+    static void save(Context c, String json, String place, boolean showTimes, boolean showButtons) {
+        prefs(c).edit().putString("times", json).putString("place", place == null ? "" : place).putBoolean("showTimes", showTimes).putBoolean("showButtons", showButtons).apply();
         refresh(c);
     }
 
@@ -118,6 +118,8 @@ public class PrayerWidget extends AppWidgetProvider {
             }
             for (int i = shown; i < 5; i++) { rv.setTextViewText(nIds[i], ""); rv.setTextViewText(tIds[i], ""); }
         }
+        rv.setViewVisibility(R.id.wp_times, prefs(c).getBoolean("showTimes", true) ? android.view.View.VISIBLE : android.view.View.GONE);
+        rv.setViewVisibility(R.id.wp_btns, prefs(c).getBoolean("showButtons", true) ? android.view.View.VISIBLE : android.view.View.GONE);
         rv.setOnClickPendingIntent(R.id.wp_root, open(c, 0, "#/prayer"));
         rv.setOnClickPendingIntent(R.id.wp_b1, open(c, 1, "#/adhkar/sabah"));
         rv.setOnClickPendingIntent(R.id.wp_b2, open(c, 2, "#/adhkar/masa"));

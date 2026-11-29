@@ -1906,3 +1906,21 @@ body.dark .lg-idea { background: color-mix(in srgb, #2f56a0 12%, var(--panel)); 
 .mp-auto .mp-sec { font-size: 12px; display: flex; align-items: center; gap: 3px; white-space: nowrap; }
 .mp-auto .mp-sec input { width: 58px; font-size: 13px; padding: 4px; border-radius: 8px; text-align: center; }
 @media (min-width: 900px) { .mp-auto { bottom: 22px; right: 22px; } }
+
+/* 🎛️ تخصيص التطبيق */
+.cz-card > summary { cursor: pointer; padding: 4px 0; }
+.cz-sec { border-top: 1px solid var(--line); padding: 4px 0; }
+.cz-sec > summary { cursor: pointer; padding: 8px 0; }
+.cz-row { display: flex; align-items: center; gap: 8px; padding: 5px 0; flex-wrap: nowrap; }
+.cz-row .spacer { flex: 1; }
+.cz-sw { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+.cz-sw input { width: 20px; height: 20px; accent-color: var(--brand); }
+.cz-ar { display: inline-flex; gap: 4px; }
+.cz-fld { display: grid; gap: 4px; margin: 8px 0; }
+.cz-prof { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 8px; }
+.cz-prof .btn { display: grid; gap: 2px; text-align: right; padding: 10px; }
+.cz-pv { margin-top: 10px; }
+
+.cz-ci { font-size: 28px; line-height: 1; }
+.sf-adv > summary { list-style: none; }
+.sf-adv > summary::-webkit-details-marker { display: none; }

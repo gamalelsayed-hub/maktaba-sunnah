@@ -25,9 +25,11 @@
   const HOMES = ['', 'all', 'parents', 'rafiq', 'rafiqa', 'usra', 'ilm', 'lugha', 'tarikh', 'dawah', 'wajib', 'taqaddum', 'literacy', 'kids', 'usul', 'bayt', 'tarbiya'];
   // نعرف الرجوع بمقارنة الصفحة الجديدة بالتي قبل الحالية في سجلّنا
   const st = [location.hash];
+  let fwdAt = 0; // لمسة على رابط داخلي = تقدّم وليست رجوعاً (حتى لو عاد لصفحة سبقت)
+  document.addEventListener('click', e => { if (e.target.closest && e.target.closest('a[href^="#"]')) fwdAt = Date.now(); }, true);
   window.addEventListener('hashchange', () => {
     const cur = location.hash;
-    if (st.length > 1 && cur === st[st.length - 2]) {
+    if (st.length > 1 && cur === st[st.length - 2] && Date.now() - fwdAt > 700) {
       const pp = (st[st.length - 1].slice(1) || '/').split('?')[0].split('/').filter(Boolean); st.pop();
       if (pp.length <= 1 && HOMES.includes(pp[0] || '') && !/^#\/start/.test(cur)) { st[st.length - 1] = '#/start'; location.replace('#/start'); }
       return;

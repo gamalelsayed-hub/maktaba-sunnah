@@ -64,7 +64,7 @@
         <label class="fld">الاسم الذي نناديك به <input name="name" value="${esc(me.name)}" placeholder="مثال: أحمد" maxlength="30"></label>
         <label class="fld">هدفك الأساسي <select name="goal">${Object.entries(GOALS).map(([k, v]) => `<option value="${k}" ${k === me.goal ? 'selected' : ''}>${v}</option>`).join('')}</select></label>
         <label class="fld">مذهبك الفقهي <select name="madhhab">${Object.entries(MADHHAB).map(([k, v]) => `<option value="${k}" ${k === me.madhhab ? 'selected' : ''}>${v}</option>`).join('')}</select></label>
-        <label class="fld">نوع العرض <select name="profile"><option value="aam" ${APP.state.profile === 'aam' ? 'selected' : ''}>🙂 مسلم (عرض مبسط)</option><option value="talib" ${APP.state.profile === 'talib' ? 'selected' : ''}>🎓 طالب علم / باحث (تفاصيل كاملة)</option></select></label>
+        <label class="fld">نوع العرض <select name="profile"><option value="aam" ${APP.state.profile === 'aam' ? 'selected' : ''}>🙂 عرض مبسّط</option><option value="talib" ${APP.state.profile === 'talib' ? 'selected' : ''}>🎓 عرض تفصيلي (تفاصيل كاملة)</option></select></label>
         <h2>📖 الورد اليومي</h2>
         <label class="fld">مقداره <select name="amount">${WIRD.map(([k, v]) => `<option value="${k}" ${k === me.wird.amount ? 'selected' : ''}>${v}</option>`).join('')}</select></label>
         <label class="fld">تبدأ (أو تكمل) من <select name="ps">${AR.SURAHS.map((n, i) => `<option value="${i + 1}" ${i + 1 === me.wird.pos[0] ? 'selected' : ''}>${AR.toArabicDigits(i + 1)}. ${esc(n)}</option>`).join('')}</select>

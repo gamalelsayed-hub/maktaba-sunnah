@@ -144,7 +144,8 @@
         const t = timesFor(c, d);
         for (const p of FIVE) items.push({ n: NAMES[p], at: t[p].getTime() });
       }
-      AD.widgetTimes({ items, place: c.place || '' }).catch(() => { });
+      let w = {}; try { w = (JSON.parse(localStorage.getItem('cz-v1') || '{}')).widget || {}; } catch (e) { }
+      AD.widgetTimes({ items, place: c.place || '', times: w.times !== false, buttons: w.buttons !== false }).catch(() => { });
     } catch (e) { }
   }
   NOTIFY.register('prayer', async () => {

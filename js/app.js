@@ -279,6 +279,7 @@
       try { await view(el, parts.slice(1), params); }
       catch (e) { console.error(e); el.innerHTML = `<div class="warn">حدث خطأ: ${esc(e.message)}</div>`; }
       APP.renderNotes();
+      if (window.CZ) { try { CZ.afterRoute(el, name); } catch (e) { } }
       el.classList.remove('v-in'); void el.offsetWidth; el.classList.add('v-in');
       if (!APP._keepScroll) window.scrollTo(0, 0);
       APP._keepScroll = false;
@@ -303,7 +304,7 @@
 
     setProfile(p) {
       APP.state.profile = p; DB.setting('profile', p);
-      $('#profileBtn').textContent = p === 'talib' ? '🎓 طالب علم / باحث' : '🙂 مسلم (عرض مبسط)';
+      $('#profileBtn').textContent = p === 'talib' ? '🎓 عرض تفصيلي' : '🙂 عرض مبسّط';
       // العرض المبسط يخفي الأدوات المتقدمة من القائمة والرئيسية (تبقى متاحة من «كل الأقسام»)
       document.body.classList.toggle('simple-ui', p !== 'talib');
     },
@@ -364,8 +365,8 @@
         <h2 style="margin-top:0">${first ? 'أهلاً بك في زاد الأسرة المسلمة' : 'تغيير نوع العرض'}</h2>
         <p>اختر طريقة العرض المناسبة لك (يمكنك تغييرها في أي وقت من الأعلى):</p>
         <div class="choice">
-          <button data-p="aam"><b>🙂 مسلم يريد أن يعرف</b>خلاصة واضحة: الحكم، رأي الجمهور، الدليل باختصار، مع إمكانية فتح التفاصيل.</button>
-          <button data-p="talib"><b>🎓 طالب علم / باحث</b>كل التفاصيل مفتوحة: الأسانيد، أحكام المحدثين وعللها، الأقوال وأدلتها، سبب الخلاف، التوثيق.</button>
+          <button data-p="aam"><b>🙂 عرض مبسّط</b>خلاصة واضحة: الحكم، رأي الجمهور، الدليل باختصار، مع زر «التفاصيل» متى أردت المزيد.</button>
+          <button data-p="talib"><b>🎓 عرض تفصيلي (لطالب العلم ومن يحب التفاصيل)</b>كل التفاصيل مفتوحة: الأسانيد، أحكام المحدثين وعللها، الأقوال وأدلتها، سبب الخلاف، التوثيق.</button>
         </div>`, box => $$('[data-p]', box).forEach(b => b.onclick = () => { APP.setProfile(b.dataset.p); APP.closeModal(); res(); APP.rerender(); if (b.dataset.p === 'talib') setTimeout(() => APP.optPrompt(), 600); }))
       );
     },
@@ -448,7 +449,7 @@
     },
 
     bindGlobal() {
-      $('#globalSearch').onsubmit = e => { e.preventDefault(); const q = $('#q').value.trim(); if (q) location.hash = '#/search?q=' + encodeURIComponent(q); };
+      $('#globalSearch').onsubmit = e => { e.preventDefault(); const q = $('#q').value.trim(); if (q) { try { const r = JSON.parse(localStorage.getItem('recent-q') || '[]').filter(x => x !== q); r.unshift(q); localStorage.setItem('recent-q', JSON.stringify(r.slice(0, 8))); } catch (e) { } location.hash = '#/search?q=' + encodeURIComponent(q); } };
       $('#profileBtn').onclick = () => APP.chooseProfile(false);
       $('#reviewerBtn').onclick = () => { APP.setReviewer(!APP.state.reviewer); APP.rerender(); };
       APP.closeMenu = () => { $('#sidebar').classList.remove('open'); $('#scrim').classList.add('hidden'); };
@@ -474,7 +475,7 @@
       // أزرار البطاقات
       $('#view').addEventListener('click', async e => {
         const b = e.target.closest('[data-act]');
-        if (b) { const bar = b.closest('[data-item]'); APP.onAction(b.dataset.act, bar.dataset.item, b); return; }
+        if (b && b.closest('[data-item]')) { const bar = b.closest('[data-item]'); APP.onAction(b.dataset.act, bar.dataset.item, b); return; }
         const dc = e.target.closest('[data-delcomment]');
         if (dc) { await DB.del('comments', dc.dataset.delcomment); await APP.refreshUser(); APP.rerender(); return; }
         const g = e.target.closest('svg [data-link]');

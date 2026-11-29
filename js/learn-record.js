@@ -181,7 +181,12 @@
   try {
     const h = location.hash;
     // الشاشة الرئيسية الرسمية: شاشة اختيار القسم دائماً عند فتح التطبيق (إلا إن فُتح على رابط محدد كإشعار)
-    if (!h || h === '#/' || h === '#') location.replace('#/start');
+    if (!h || h === '#/' || h === '#') {
+      // شاشة الفتح يختارها المستخدم من «تخصيص التطبيق»
+      let L = 'start'; try { L = (JSON.parse(localStorage.getItem('cz-v1') || '{}')).launch || 'start'; } catch (e) { }
+      if (L === 'home') { /* يبقى على «اليوم» */ }
+      else location.replace(L === 'quran' ? '#/quran' : L === 'last' ? '#/mushaf' : '#/start');
+    }
   } catch (e) { }
 
   // ===== استوديو التسجيل =====
