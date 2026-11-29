@@ -280,6 +280,7 @@
       catch (e) { console.error(e); el.innerHTML = `<div class="warn">حدث خطأ: ${esc(e.message)}</div>`; }
       APP.renderNotes();
       if (window.CZ) { try { CZ.afterRoute(el, name); } catch (e) { } }
+      if (window.POLISH) POLISH.afterRoute(el, name);
       el.classList.remove('v-in'); void el.offsetWidth; el.classList.add('v-in');
       if (!APP._keepScroll) window.scrollTo(0, 0);
       APP._keepScroll = false;

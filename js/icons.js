@@ -188,7 +188,11 @@
       const tn = [...b.childNodes].find(n => n.nodeType === 3 ? n.textContent.trim() : true); if (!tn || tn.nodeType !== 3) return;
       const s = tn.textContent.replace(/^\s+/, ''), m = s.match(EMO); if (!m) return; const k = keyOf(m[0]); if (!k) return;
       const sp = document.createElement('span'); sp.className = 'zb'; sp.innerHTML = svg(k);
-      tn.textContent = s.slice(m[0].length).replace(/^\s*/, s.length > m[0].length ? ' ' : ''); b.insertBefore(sp, tn); if (!tn.textContent.trim()) b.classList.add('zb-only');
+      tn.textContent = s.slice(m[0].length).replace(/^\s*/, s.length > m[0].length ? ' ' : ''); b.insertBefore(sp, tn); if (!tn.textContent.trim()) {
+        b.classList.add('zb-only');
+        // زر أيقونة بلا نص: نعطيه اسماً يقرؤه قارئ الشاشة
+        if (!b.getAttribute('aria-label')) { const d = b.dataset, nm = b.title || (d.copy !== undefined ? 'نسخ' : d.pin !== undefined ? 'تثبيت في الشريط السفلي' : d.share !== undefined ? 'مشاركة' : d.del !== undefined || d.delnote !== undefined ? 'حذف' : d.act || d.k || ''); if (nm) b.setAttribute('aria-label', nm); }
+      }
     });
   }
   const apply = root => { if (!root || !root.querySelectorAll) return; boxes(root); heads(root); btns(root); if (root.matches) { if (root.matches(BOX)) boxes(root.parentNode || root); } };

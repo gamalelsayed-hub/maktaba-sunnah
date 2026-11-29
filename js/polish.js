@@ -1,0 +1,86 @@
+/* ✨ لمسات الراحة: سلسلة أيام هادئة، آخر ما فتحت، شارة بلا اتصال، وضع ليلي تلقائي، اقتراحات البحث */
+(() => {
+  const ls = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { } return null; };
+  const AD = n => (window.AR && AR.toArabicDigits) ? AR.toArabicDigits(n) : String(n);
+  const dayKey = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+
+  // ---------- أيام الاستخدام (هادئة: لا خسارة ولا تهديد) ----------
+  function days() { try { return JSON.parse(ls('use-days') || '[]'); } catch (e) { return []; } }
+  function markToday() { const d = days(), t = dayKey(new Date()); if (d[d.length - 1] !== t) { d.push(t); ls('use-days', JSON.stringify(d.slice(-60))); } }
+  function streak() {
+    const d = new Set(days()); let n = 0; const c = new Date();
+    if (!d.has(dayKey(c))) c.setDate(c.getDate() - 1); // لم يفتح اليوم بعد: لا نقطع السلسلة
+    while (d.has(dayKey(c))) { n++; c.setDate(c.getDate() - 1); }
+    return n;
+  }
+  markToday();
+
+  // ---------- آخر ما فتحت (الحديث/الكتب/المسائل…) ----------
+  const TRACK = ['item', 'book', 'hadith', 'fiqh', 'sira', 'sahaba', 'qawaid', 'khutba', 'adab', 'duas'];
+  function track(el, name) {
+    if (!TRACK.includes(name)) return;
+    const h1 = el.querySelector('h1'), t = h1 ? h1.textContent.replace(/\s+/g, ' ').trim().slice(0, 60) : '';
+    if (t) ls('last-open', JSON.stringify({ h: location.hash, t }));
+  }
+  function homeExtras(el) {
+    const hero = el.querySelector('[data-blk=hero]'); if (!hero || el.querySelector('.pl-extra')) return;
+    let html = '';
+    const n = streak(); if (n >= 2) html += `<div class="pl-calm">🌿 ${AD(n)} أيام متتالية معنا — بارك الله فيك</div>`;
+    try { const lo = JSON.parse(ls('last-open') || 'null'); if (lo && lo.h && lo.t) html += `<a class="pl-last" href="${lo.h.replace(/"/g, '&quot;')}"><span>🕘 آخر ما فتحت</span><b>${lo.t.replace(/</g, '&lt;')}</b></a>`; } catch (e) { }
+    if (!html) return;
+    const d = document.createElement('div'); d.className = 'pl-extra'; d.innerHTML = html;
+    const cont = el.querySelector('[data-blk=cont]'); (cont || hero).after(d);
+  }
+  const afterRoute = (el, name) => { try { track(el, name); if (name === 'home') homeExtras(el); } catch (e) { } };
+
+  // ---------- شارة بلا اتصال ----------
+  const badge = document.createElement('div'); badge.className = 'pl-off'; badge.setAttribute('role', 'status'); badge.hidden = true;
+  badge.textContent = '📴 بلا اتصال — ما حمّلتَه على جوالك يعمل كالمعتاد';
+  document.addEventListener('DOMContentLoaded', () => document.body.appendChild(badge));
+  const net = () => { badge.hidden = navigator.onLine !== false; };
+  window.addEventListener('online', net); window.addEventListener('offline', net);
+  if (document.body) document.body.appendChild(badge); net();
+
+  // ---------- الوضع الليلي التلقائي ----------
+  function autoDark() {
+    if (ls('auto-dark') !== '1' || !document.body) return;
+    const h = new Date().getHours(), night = h >= 18 || h < 5;
+    document.body.classList.toggle('dark', night);
+  }
+  setInterval(autoDark, 10 * 60 * 1000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) autoDark(); });
+  setTimeout(autoDark, 1500);
+
+  // ---------- اقتراحات البحث ----------
+  function suggestInit() {
+    const q = document.getElementById('q'), form = document.getElementById('globalSearch'); if (!q || !form || form.dataset.pl) return; form.dataset.pl = 1;
+    const box = document.createElement('div'); box.className = 'pl-sg'; box.hidden = true; box.setAttribute('role', 'listbox'); form.appendChild(box);
+    const N = s => (window.AR && AR.normalize) ? AR.normalize(s) : s;
+    const POP = ['الصبر', 'الربا', 'النية', 'الصلاة', 'الصدق', 'بر الوالدين', 'التوبة', 'الرزق'];
+    const hide = () => { box.hidden = true; box.innerHTML = ''; };
+    function build() {
+      const v = q.value.trim(), n = N(v); let items = [];
+      let recent = []; try { recent = JSON.parse(ls('recent-q') || '[]'); } catch (e) { }
+      if (!v) { items = recent.slice(0, 5).map(x => ({ ic: '🕘', t: x, h: '#/search?q=' + encodeURIComponent(x) })); if (!items.length) items = POP.slice(0, 5).map(x => ({ ic: '🔎', t: x, h: '#/search?q=' + encodeURIComponent(x) })); }
+      else {
+        if (window.AR && AR.SURAHS) AR.SURAHS.forEach((s, i) => { const sn = N(s); if (sn.startsWith(n) || sn.replace(/^ال/, '').startsWith(n.replace(/^ال/, ''))) items.push({ ic: '📖', t: 'سورة ' + s, h: '#/surah/' + (i + 1) }); });
+        items = items.slice(0, 3);
+        recent.filter(x => N(x).includes(n) && x !== v).slice(0, 2).forEach(x => items.push({ ic: '🕘', t: x, h: '#/search?q=' + encodeURIComponent(x) }));
+        POP.filter(x => N(x).startsWith(n) && x !== v).slice(0, 2).forEach(x => items.push({ ic: '🔎', t: x, h: '#/search?q=' + encodeURIComponent(x) }));
+        items.push({ ic: '🔍', t: 'ابحث عن «' + v + '»', h: '#/search?q=' + encodeURIComponent(v), main: 1 });
+      }
+      if (!items.length) return hide();
+      box.innerHTML = items.map(i => `<a href="${i.h.replace(/"/g, '&quot;')}" role="option"${i.main ? ' class="main"' : ''}><span>${i.ic}</span>${i.t.replace(/</g, '&lt;')}</a>`).join('');
+      box.hidden = false;
+    }
+    let tm; q.addEventListener('input', () => { clearTimeout(tm); tm = setTimeout(build, 120); });
+    q.addEventListener('focus', build);
+    box.addEventListener('mousedown', e => e.preventDefault());
+    box.addEventListener('click', e => { const a = e.target.closest('a'); if (a) { const t = a.textContent.replace(/^[^\s]+\s*/, ''); hide(); q.blur(); } });
+    q.addEventListener('blur', () => setTimeout(hide, 150));
+    form.addEventListener('submit', hide);
+  }
+  document.addEventListener('DOMContentLoaded', suggestInit); if (document.readyState !== 'loading') suggestInit();
+
+  window.POLISH = { afterRoute, streak };
+})();

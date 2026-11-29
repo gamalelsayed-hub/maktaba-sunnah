@@ -132,6 +132,8 @@
         ${D('secs', '🗂️ الأقسام والصفحات الفرعية', secHtml, 'أوقف المفتاح لإخفاء قسم كامل أو صفحة بعينها من القائمة الجانبية ومن بطاقات الرئيسية وصفحات الأقسام. «الإعدادات» و«التخصيص» لا تُخفى. وبالأسهم ↑↓ ترتّب الأقسام في القائمة.')}
         ${D('blocks', '🏠 كتل الصفحة الرئيسية («اليوم»)', blkOrd.map((b, i) => `<div class="cz-row"><i class="ni">${b[1]}</i>${sw(`data-blk="${b[0]}"`, !P.blocks.includes(b[0]), esc(b[2]))}<span class="spacer"></span>${arrows('blk', b[0], i === 0, i === blkOrd.length - 1)}</div>`).join(''), 'أظهر ما تحتاجه ورتّبه بالأسهم.')}
         ${D('read', '📖 القراءة والخط', `
+          <div class="cz-fld"><button class="btn primary" data-comfort="1" style="width:100%">👓 قراءة مريحة (خط أكبر وتباعد أوسع) بلمسة</button></div>
+          <div class="cz-fld"><label>الوضع الليلي</label><select id="czAutoDark"><option value="0" ${localStorage.getItem('auto-dark') === '1' ? '' : 'selected'}>يدوي (من الإعدادات)</option><option value="1" ${localStorage.getItem('auto-dark') === '1' ? 'selected' : ''}>تلقائي: ليلاً من ٦ مساءً إلى ٥ فجراً</option></select></div>
           <div class="cz-fld"><label>خط القرآن</label><select data-rd="qfont">${opt(QFONTS, P.read.qfont)}</select></div>
           <div class="cz-fld"><label>حجم نص القرآن (<span id="czQs">${AD(P.read.qsize)}</span>٪)</label><input type="range" min="80" max="160" step="5" value="${P.read.qsize}" data-rd="qsize"></div>
           <div class="cz-fld"><label>تباعد أسطر القرآن (<span id="czQl">${AD(P.read.qlh)}</span>٪)</label><input type="range" min="80" max="140" step="5" value="${P.read.qlh}" data-rd="qlh"></div>
@@ -166,11 +168,13 @@
       if (ds.wd) { P.widget[ds.wd] = t.checked; save(); if (window.NOTIFY) NOTIFY.rescheduleAll(); return; }
       if (ds.rd) { const k = ds.rd; P.read[k] = ['qsize', 'qlh', 'tlh'].includes(k) ? +t.value : t.value; save(); return; }
       if (t.id === 'czLaunch') { P.launch = t.value; save(); return; }
+      if (t.id === 'czAutoDark') { try { localStorage.setItem('auto-dark', t.value); } catch (e) { } if (t.value === '1') { const h = new Date().getHours(); document.body.classList.toggle('dark', h >= 18 || h < 5); } else { DB.setting('dark').then(d => document.body.classList.toggle('dark', !!d)); } return; }
       if (t.id === 'czAddTab' && t.value) { pin(t.value); }
     });
     el.addEventListener('input', e => { const t = e.target, k = (t.dataset || {}).rd; if (k && t.type === 'range') { P.read[k] = +t.value; style(); const o = { qsize: 'czQs', qlh: 'czQl', tlh: 'czTl' }[k]; if (o) el.querySelector('#' + o).textContent = AD(t.value); } });
     el.addEventListener('click', async e => {
       const b = e.target.closest('button'); if (!b) return; const ds = b.dataset;
+      if (ds.comfort) { P.read.qsize = 125; P.read.qlh = 125; P.read.tlh = 125; save(); style(); (async () => { await DB.setting('fontSize', 19); APP.applyLook({ fontSize: 19, dark: document.body.classList.contains('dark'), theme: document.body.dataset.theme }); APP.toast('فُعّلت القراءة المريحة'); redraw(); })(); return; }
       if (ds.mv) { const [kind, k, d] = ds.mv.split(':'), dd = +d;
         if (kind === 'tab') { P.tabs = mv(P.tabs && P.tabs.length ? P.tabs : DEFTABS.slice(), DEFTABS, k, dd).slice(0, 4); }
         else if (kind === 'sec') { P.secOrder = mv(P.secOrder, SNAP.map(s => s.key), k, dd); }
