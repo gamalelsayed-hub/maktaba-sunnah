@@ -25,8 +25,8 @@ public class PrayerWidget extends AppWidgetProvider {
     static SharedPreferences prefs(Context c) { return c.getSharedPreferences("widget", Context.MODE_PRIVATE); }
 
     /** يحفظ مواقيت الأيام القادمة (يحسبها التطبيق) ثم يحدّث الودجت */
-    static void save(Context c, String json, String place, boolean showTimes, boolean showButtons) {
-        prefs(c).edit().putString("times", json).putString("place", place == null ? "" : place).putBoolean("showTimes", showTimes).putBoolean("showButtons", showButtons).apply();
+    static void save(Context c, String json, String place, boolean showTimes, boolean showButtons, boolean notif) {
+        prefs(c).edit().putString("times", json).putString("place", place == null ? "" : place).putBoolean("showTimes", showTimes).putBoolean("showButtons", showButtons).putBoolean("notif", notif).apply();
         refresh(c);
     }
 
@@ -36,14 +36,13 @@ public class PrayerWidget extends AppWidgetProvider {
 
     static void refresh(Context c) {
         try {
+            PrayerNotif.update(c); // الإشعار الدائم (إن فُعِّل) يتجدد مع الودجت
+            boolean notif = prefs(c).getBoolean("notif", false);
             AppWidgetManager m = AppWidgetManager.getInstance(c);
             int[] ids = m.getAppWidgetIds(new ComponentName(c, PrayerWidget.class));
-            if (ids == null || ids.length == 0) return;
-            long next = 0;
-            RemoteViews rv = build(c);
-            for (int id : ids) m.updateAppWidget(id, rv);
-            next = nextAt(c);
-            scheduleNext(c, next);
+            boolean hasWidget = ids != null && ids.length > 0;
+            if (hasWidget) { RemoteViews rv = build(c); for (int id : ids) m.updateAppWidget(id, rv); }
+            if (hasWidget || notif) scheduleNext(c, nextAt(c));
         } catch (Exception ignored) { }
     }
 
@@ -112,8 +111,8 @@ public class PrayerWidget extends AppWidgetProvider {
                 if (d.get(Calendar.DAY_OF_YEAR) != day.get(Calendar.DAY_OF_YEAR) || d.get(Calendar.YEAR) != day.get(Calendar.YEAR)) continue;
                 rv.setTextViewText(nIds[shown], o.optString("n"));
                 rv.setTextViewText(tIds[shown], tf.format(new Date(o.optLong("at"))));
-                int col = (k == nextIdx) ? 0xFFF5E7B0 : 0xFFFFFFFF;
-                rv.setTextColor(tIds[shown], col); rv.setTextColor(nIds[shown], (k == nextIdx) ? 0xFFF5E7B0 : 0xFFCFE8DC);
+                int col = (k == nextIdx) ? 0xFFFFD54F : 0xFFFFFFFF;
+                rv.setTextColor(tIds[shown], col); rv.setTextColor(nIds[shown], (k == nextIdx) ? 0xFFFFD54F : 0xFFCFE8DC);
                 shown++;
             }
             for (int i = shown; i < 5; i++) { rv.setTextViewText(nIds[i], ""); rv.setTextViewText(tIds[i], ""); }

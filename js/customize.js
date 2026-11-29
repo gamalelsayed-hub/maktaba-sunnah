@@ -32,7 +32,7 @@
   SNAP.forEach(s => s.links.forEach(l => { if (!DEST[l.href]) DEST[l.href] = { icon: l.icon, label: l.label, short: SHORT[l.href] || l.label.split(/[:،—\-]/)[0].trim().split(/\s+/).slice(0, 2).join(' ') }; }));
 
   // ---------- الإعدادات ----------
-  const DEF = () => ({ hidden: [], secs: [], blocks: [], tabs: null, secOrder: null, blockOrder: null, launch: 'start', read: { qfont: '', qsize: 100, qlh: 100, bg: '', tfont: '', tlh: 100 }, qb: [], mb: [], mute: [], widget: { times: true, buttons: true } });
+  const DEF = () => ({ hidden: [], secs: [], blocks: [], tabs: null, secOrder: null, blockOrder: null, launch: 'start', read: { qfont: '', qsize: 100, qlh: 100, bg: '', tfont: '', tlh: 100 }, qb: [], mb: [], mute: [], widget: { times: true, buttons: true, notif: false } });
   const norm = o => { const d = DEF(); o = o && typeof o === 'object' ? o : {}; const a = k => Array.isArray(o[k]) ? o[k].filter(x => typeof x === 'string') : d[k];
     return Object.assign(d, { hidden: a('hidden'), secs: a('secs'), blocks: a('blocks'), qb: a('qb'), mb: a('mb'), mute: a('mute'),
       tabs: Array.isArray(o.tabs) ? o.tabs.filter(x => typeof x === 'string').slice(0, 4) : null,
@@ -144,7 +144,7 @@
           <div class="muted" style="font-size:12.5px">حجم الخط العام ومظهر التطبيق (الألوان والوضع الليلي) من «الإعدادات».</div>`)}
         ${D('btns', '🔘 أزرار السورة والمصحف', `<h4 style="margin:6px 0">صف أزرار صفحة السورة</h4>${QB.map(b => `<div class="cz-row">${sw(`data-qb="${b[0]}"`, !P.qb.includes(b[0]), esc(b[1]))}</div>`).join('')}<h4 style="margin:10px 0 6px">أزرار المصحف بالصفحات</h4>${MB.map(b => `<div class="cz-row">${sw(`data-mb="${b[0]}"`, !P.mb.includes(b[0]), esc(b[1]))}</div>`).join('')}`, 'أخفِ الأزرار التي لا تستعملها لتصفو الشاشة.')}
         ${D('notif', '🔔 الإشعارات', NOTIF.map(n => `<div class="cz-row"><i class="ni">${n[1]}</i>${sw(`data-nt="${n[0]}"`, !P.mute.includes(n[0]), esc(n[2]))}<span class="spacer"></span><a class="btn sm" href="${n[3]}">ضبط الوقت</a></div>`).join('') + '<div class="muted" style="font-size:12.5px;margin-top:6px">أذان الصلاة وتنبيهاتها من صفحة «مواقيت الصلاة». هنا تتحكم في بقية الأنواع، وأوقاتها تُضبط من صفحة كل نوع.</div>', 'أوقف أي نوع لا تريد تنبيهاته دون أن تحذف إعداداته.')}
-        ${D('widget', '📲 ودجت شاشة الجوال (أندرويد)', `<div id="plPinBox" class="cz-fld"></div><div class="cz-row">${sw('data-wd="times"', P.widget.times, 'عرض مواقيت الصلاة الخمس')}</div><div class="cz-row">${sw('data-wd="buttons"', P.widget.buttons, 'عرض أزرار الأذكار والمسبحة')}</div><div class="muted" style="font-size:12.5px">الصلاة القادمة والعدّ التنازلي يبقيان دائماً. يُطبَّق التغيير على الودجت خلال لحظات إن كان مضافاً لشاشة جوالك.</div>`)}
+        ${D('widget', '📲 ودجت شاشة الجوال (أندرويد)', `<div id="plPinBox" class="cz-fld"></div><div class="cz-row">${sw('data-wd="notif"', P.widget.notif, '🔔 عرض الصلاة القادمة في الإشعارات (أعلى الشاشة) مع عدّ تنازلي')}</div><div class="cz-row">${sw('data-wd="times"', P.widget.times, 'عرض مواقيت الصلاة الخمس')}</div><div class="cz-row">${sw('data-wd="buttons"', P.widget.buttons, 'عرض أزرار الأذكار والمسبحة')}</div><div class="muted" style="font-size:12.5px">الصلاة القادمة والعدّ التنازلي يبقيان دائماً. يُطبَّق التغيير على الودجت خلال لحظات إن كان مضافاً لشاشة جوالك.</div>`)}
         ${D('backup', '💾 نسخ احتياطي لتخصيصك', `<div class="cz-row" style="flex-wrap:wrap"><button class="btn" data-act="copy">📋 نسخ رمز التخصيص</button><button class="btn" data-act="dl">⬇️ حفظ كملف</button></div>
           <textarea id="czCode" rows="3" placeholder="الصق هنا رمز تخصيص من جوال آخر…" style="width:100%;margin-top:8px"></textarea>
           <div class="cz-row" style="flex-wrap:wrap"><button class="btn primary" data-act="imp">استيراد الرمز</button><button class="btn" data-act="impf">📂 استيراد من ملف</button></div>
@@ -165,7 +165,7 @@
       if (ds.qb) { const k = ds.qb; P.qb = t.checked ? P.qb.filter(x => x !== k) : [...new Set([...P.qb, k])]; save(); return; }
       if (ds.mb) { const k = ds.mb; P.mb = t.checked ? P.mb.filter(x => x !== k) : [...new Set([...P.mb, k])]; save(); return; }
       if (ds.nt) { const k = ds.nt; P.mute = t.checked ? P.mute.filter(x => x !== k) : [...new Set([...P.mute, k])]; save(); if (window.NOTIFY) NOTIFY.rescheduleAll(); return; }
-      if (ds.wd) { P.widget[ds.wd] = t.checked; save(); if (window.NOTIFY) NOTIFY.rescheduleAll(); return; }
+      if (ds.wd) { P.widget[ds.wd] = t.checked; save(); if (ds.wd === 'notif' && t.checked && window.NOTIFY && NOTIFY.request) NOTIFY.request(); if (window.NOTIFY) NOTIFY.rescheduleAll(); return; }
       if (ds.rd) { const k = ds.rd; P.read[k] = ['qsize', 'qlh', 'tlh'].includes(k) ? +t.value : t.value; save(); return; }
       if (t.id === 'czLaunch') { P.launch = t.value; save(); return; }
       if (t.id === 'czAutoDark') { try { localStorage.setItem('auto-dark', t.value); } catch (e) { } if (t.value === '1') { const h = new Date().getHours(); document.body.classList.toggle('dark', h >= 18 || h < 5); } else { DB.setting('dark').then(d => document.body.classList.toggle('dark', !!d)); } return; }
