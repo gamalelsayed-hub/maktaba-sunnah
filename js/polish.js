@@ -63,7 +63,7 @@
       let recent = []; try { recent = JSON.parse(ls('recent-q') || '[]'); } catch (e) { }
       if (!v) { items = recent.slice(0, 5).map(x => ({ ic: '🕘', t: x, h: '#/search?q=' + encodeURIComponent(x) })); if (!items.length) items = POP.slice(0, 5).map(x => ({ ic: '🔎', t: x, h: '#/search?q=' + encodeURIComponent(x) })); }
       else {
-        if (window.AR && AR.SURAHS) AR.SURAHS.forEach((s, i) => { const sn = N(s); if (sn.startsWith(n) || sn.replace(/^ال/, '').startsWith(n.replace(/^ال/, ''))) items.push({ ic: '📖', t: 'سورة ' + s, h: '#/surah/' + (i + 1) }); });
+        if (window.AR && AR.SURAHS) AR.SURAHS.forEach((s, i) => { const sn = N(s); if (sn.startsWith(n) || sn.replace(/^ال/, '').startsWith(n.replace(/^ال/, ''))) items.push({ ic: '📖', t: 'سورة ' + s, h: '#/quran/' + (i + 1) }); });
         items = items.slice(0, 3);
         recent.filter(x => N(x).includes(n) && x !== v).slice(0, 2).forEach(x => items.push({ ic: '🕘', t: x, h: '#/search?q=' + encodeURIComponent(x) }));
         POP.filter(x => N(x).startsWith(n) && x !== v).slice(0, 2).forEach(x => items.push({ ic: '🔎', t: x, h: '#/search?q=' + encodeURIComponent(x) }));
