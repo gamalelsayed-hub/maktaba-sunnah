@@ -106,7 +106,9 @@
     if (tops.length) { for (const t of tops) html += topCardHtml(t, await isabaFor(t)); }
     else {
       const hits = await find(q, p.type === 'sahabi' ? 5 : 2);
-      const strong = hits.filter(h => h.n.includes(N(q)) || N(q).split(' ').every(w => h.n.includes(w) || h.head.includes(w)));
+      // كلمة واحدة (سورة/مفهوم كـ«الربا» و«بدر») لا تكفي أن ترد في صدر الترجمة: لا بد أن تكون من الاسم
+      const nq1 = N(q), ws1 = nq1.split(' ').filter(Boolean), isSurah = !!(window.AR && AR.SURAHS && AR.SURAHS.some(n => N(n) === nq1 || N(n).replace(/^ال/, '') === nq1.replace(/^ال/, '')));
+      const strong = isSurah ? [] : hits.filter(h => h.n.includes(nq1) || (ws1.length > 1 && ws1.every(w => h.n.includes(w) || h.head.includes(w))));
       html = strong.map(h => cardHtml(h)).join('');
     }
     if (!html) return run;
