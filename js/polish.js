@@ -80,7 +80,40 @@
     q.addEventListener('blur', () => setTimeout(hide, 150));
     form.addEventListener('submit', hide);
   }
+  // ---------- البحث الصوتي ----------
+  function voiceInit() {
+    const q = document.getElementById('q'), form = document.getElementById('globalSearch');
+    if (!q || !form || form.dataset.vs) return;
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR || (window.desktop && window.desktop.isDesktop)) return; // لا يظهر الزر حيث لا يُدعم
+    form.dataset.vs = 1;
+    const mic = document.createElement('button'); mic.type = 'button'; mic.className = 'pl-mic'; mic.setAttribute('aria-label', 'بحث صوتي'); mic.title = 'بحث صوتي'; mic.textContent = '🎤';
+    form.appendChild(mic); form.classList.add('has-mic');
+    let rec = null, on = false, got = '';
+    const clean = t => t.replace(/^\s*(ابحث عن|ابحث لي عن|دور على|دوّر على|افتح|أريد|اريد)\s+/, '').replace(/[.،؟?!]+$/g, '').trim();
+    const stop = () => { on = false; mic.classList.remove('on'); mic.textContent = '🎤'; q.placeholder = q.dataset.ph || q.placeholder; };
+    function go() {
+      const t = clean(got); stop();
+      if (!t) { if (window.APP) APP.toast('لم أسمع شيئاً، حاول مرة أخرى'); return; }
+      q.value = t;
+      try { const r = JSON.parse(ls('recent-q') || '[]').filter(x => x !== t); r.unshift(t); ls('recent-q', JSON.stringify(r.slice(0, 8))); } catch (e) { }
+      location.hash = '#/search?q=' + encodeURIComponent(t);
+    }
+    mic.addEventListener('click', () => {
+      if (on) { try { rec && rec.stop(); } catch (e) { } return; }
+      try {
+        rec = new SR(); rec.lang = 'ar-SA'; rec.continuous = false; rec.interimResults = true; got = '';
+        rec.onresult = e => { let t = ''; for (let i = 0; i < e.results.length; i++) t += e.results[i][0].transcript; got = t; q.value = t; if (e.results[e.results.length - 1].isFinal) { try { rec.stop(); } catch (x) { } } };
+        rec.onerror = e => { const err = e && e.error; if (err === 'not-allowed' || err === 'service-not-allowed') { stop(); got = ''; if (window.APP) APP.toast('اسمح للتطبيق باستخدام الميكروفون من إعدادات الجوال'); } else if (err === 'no-speech') { got = ''; } else if (err && err !== 'aborted') { if (window.APP) APP.toast('تعذّر البحث الصوتي الآن. جرّب الكتابة'); } };
+        rec.onend = () => { if (on) go(); };
+        q.dataset.ph = q.placeholder; q.placeholder = '🎤 تحدّث الآن…'; q.value = '';
+        on = true; mic.classList.add('on'); mic.textContent = '⏹';
+        rec.start();
+      } catch (e) { stop(); if (window.APP) APP.toast('البحث الصوتي غير متاح هنا'); }
+    });
+  }
   document.addEventListener('DOMContentLoaded', suggestInit); if (document.readyState !== 'loading') suggestInit();
+  document.addEventListener('DOMContentLoaded', () => setTimeout(voiceInit, 800)); if (document.readyState !== 'loading') setTimeout(voiceInit, 800);
 
   window.POLISH = { afterRoute, streak };
 })();

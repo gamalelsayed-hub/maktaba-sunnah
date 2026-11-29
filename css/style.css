@@ -1964,3 +1964,9 @@ small { font-size: 12px; }
 .sp2 .sp-sub, .surah-item .sn, .sp2 .wj-mini small, .sp2 .sp-go { color: var(--gold-t); }
 .dk-count, .dk-count small { font-size: 12px; }
 .warn a, .info a { display: inline-block; min-height: 32px; line-height: 32px; }
+
+.global-search.has-mic input { padding-left: 92px; }
+.global-search .pl-mic { position: absolute; left: 48px; top: 2px; width: 40px; height: 40px; border: 0; border-radius: 50%; background: rgba(255,255,255,.0); color: inherit; font-size: 18px; cursor: pointer; z-index: 2; }
+.global-search .pl-mic.on { background: #dc2626; color: #fff; animation: plPulse 1.1s infinite; }
+@keyframes plPulse { 50% { box-shadow: 0 0 0 7px rgba(220,38,38,.22); } }
+@media (prefers-reduced-motion: reduce) { .pl-mic.on { animation: none; } }
