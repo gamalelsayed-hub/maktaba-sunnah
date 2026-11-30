@@ -46,10 +46,10 @@ service cloud.firestore {
         allow delete: if request.auth != null && (request.auth.uid == uid || isParent(fid));
       }
 
-      // البيانات المشتركة: state يكتبها الوالدان، وshop يكتبها الجميع
+      // البيانات المشتركة: state يكتبها الوالدان، وshop وmajlis يكتبها الجميع
       match /data/{doc} {
         allow read: if isMember(fid);
-        allow write: if isParent(fid) || (doc == 'shop' && isMember(fid));
+        allow write: if isParent(fid) || ((doc == 'shop' || doc == 'majlis') && isMember(fid));
       }
       // إنجاز كل فرد: يكتبه صاحبه أو الوالدان، ويراه أفراد الأسرة
       match /done/{mid} {

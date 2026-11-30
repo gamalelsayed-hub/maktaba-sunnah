@@ -75,6 +75,8 @@
     for (const [k, v] of Object.entries(b.bought || {})) if (v) sh['b:' + k] = 1;
     for (const c of b.chores) sh['c:' + c.id] = c;
     for (const [day, x] of Object.entries(b.choreDone || {})) if (Object.keys(x || {}).length) sh['cd:' + day] = x;
+    const mj = D['data/majlis'] = {}; const M = (await DB.setting('majlis2')) || {};
+    for (const [k, v] of Object.entries(M)) mj[k] = v;
     return D;
   }
   // إعادة بناء البيانات المحلية من المستندات المدموجة
@@ -112,6 +114,11 @@
         b.chores = Object.entries(s).filter(([k]) => k.startsWith('c:')).map(([, v]) => v);
         b.choreDone = Object.fromEntries(Object.entries(s).filter(([k]) => k.startsWith('cd:')).map(([k, v]) => [k.slice(3), v]));
       }
+      if (S['data/majlis']) {
+        const rem = S['data/majlis'], loc = (await DB.setting('majlis2')) || {}, out = plain(rem);
+        for (const [k, v] of Object.entries(loc)) if (!(k in rem)) out[k] = v;
+        await DB.setting('majlis2', out);
+      }
       await DB.setting('usra', u); await DB.setting('bayt', b);
     } finally { applying = false; }
   }
@@ -133,7 +140,7 @@
   }
   function canWrite(d) {
     const r = role(); if (r === 'parent') return true;
-    if (d === 'data/shop') return true;
+    if (d === 'data/shop' || d === 'data/majlis') return true;
     const mid = myMid(); if (!mid) return false;
     if (d === 'done/' + mid) return true;
     if (d === 'health/' + mid) { const u = window.__usraPrivHealth; return !(u && u[mid]); }
@@ -141,7 +148,7 @@
   }
 
   // ===== الدفع والسحب =====
-  let busy = false, lastSync = 0, lastErr = '';
+  let busy = false, lastSync = 0, lastErr = '', lastMajlisErr = 0;
   async function push() {
     const L = link(); if (!L) return;
     const s = await stamp(); const left = [];
@@ -149,7 +156,7 @@
       if (!canWrite(d)) continue;
       let ok = false;
       for (let tries = 0; tries < 4 && !ok; tries++) {
-        const path = `families/${L.fid}/${d}`, rem = await api('GET', path).catch(e => { if (e.status === 403) throw e; return null; });
+        const path = `families/${L.fid}/${d}`, rem = await api('GET', path).catch(e => { if (e.status === 403 && d !== 'data/majlis') throw e; return null; });
         const remote = rem && rem.fields && rem.fields.j ? JSON.parse(dec(rem.fields.j) || '{}') : {};
         const m = merge(remote, s.docs[d]);
         try {
@@ -157,7 +164,7 @@
           s.docs[d] = m; ok = true;
           const rv = now(); await api('PATCH', `families/${L.fid}`, { fields: { rev: { mapValue: { fields: { [rk(d)]: enc(rv) } } } } }, 'updateMask.fieldPaths=' + encodeURIComponent('rev.' + rk(d)));
           s.rev[rk(d)] = rv;
-        } catch (e) { if (e.code !== 'FAILED_PRECONDITION' && e.code !== 'ALREADY_EXISTS') throw e; }
+        } catch (e) { if (d === 'data/majlis' && e.status === 403) { ok = true; lastMajlisErr = 1; break; } if (e.code !== 'FAILED_PRECONDITION' && e.code !== 'ALREADY_EXISTS') throw e; }
       }
       if (!ok) left.push(d);
     }
@@ -186,7 +193,7 @@
     busy = true;
     try {
       const ch = await pull(); await push(); lastSync = now(); lastErr = '';
-      if (ch && /^#\/(usra|bayt)/.test(location.hash) && !document.querySelector('input:focus,textarea:focus,#modal:not(.hidden)')) APP.rerender();
+      if (ch && /^#\/(usra|bayt|majlis)/.test(location.hash) && !document.querySelector('input:focus,textarea:focus,#modal:not(.hidden)')) APP.rerender();
       if (ch && window.NOTIFY) NOTIFY.rescheduleAll();
       if (manual) APP.toast('تمت المزامنة ✓');
     } catch (e) {
@@ -260,5 +267,5 @@
   }
   function deviceName() { const u = navigator.userAgent; const m = u.match(/\(([^;)]+);[^;)]*;?\s*([^;)]*)\)/); return ((/Android/.test(u) ? '📱 ' : /iPhone|iPad/.test(u) ? '🍎 ' : '💻 ') + ((m && (m[2] || m[1])) || 'جهاز')).slice(0, 40); }
 
-  window.USYNC = { linked, role, myMid, link, changed, sync, create, join, setMe, devices, kick, setRole, leave, destroy, code: () => linked() ? code(link().fid) : '', status: () => ({ lastSync, lastErr, busy }), canWrite };
+  window.USYNC = { stampNow: () => stamp(), majlisBlocked: () => lastMajlisErr, linked, role, myMid, link, changed, sync, create, join, setMe, devices, kick, setRole, leave, destroy, code: () => linked() ? code(link().fid) : '', status: () => ({ lastSync, lastErr, busy }), canWrite };
 })();
