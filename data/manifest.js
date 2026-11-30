@@ -229,8 +229,8 @@ window.PACK_MANIFEST=[
   "title": "الجامع لأحكام القرآن",
   "author": "القرطبي",
   "count": 3288,
-  "size": 20443264,
-  "version": "55eb8b689481",
+  "size": 20443590,
+  "version": "9f42274e62b4",
   "optional": true,
   "type": "tafsir"
  },
