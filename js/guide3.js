@@ -95,7 +95,8 @@
     el.innerHTML = `<h1>🧰 مركز أدواتك</h1><div class="sub muted">ما تستخدمه كثيراً، وما لم تجرّبه بعد.</div>
       <h2 style="margin:12px 0 6px">⭐ الأكثر استخداماً</h2>${used.length ? `<div class="g3">${used.map(tile).join('')}</div>` : '<p class="muted">ستظهر هنا أدواتك بعد استخدامها.</p>'}
       <h2 style="margin:16px 0 6px">🆕 لم تستخدمها بعد</h2><div class="g3">${unused.map(tile).join('')}</div>
-      <p style="margin-top:14px"><a class="btn" href="#/all">كل أقسام زاد الأسرة</a> <a class="btn" href="#/map">خريطة العلم</a> <a class="btn" href="#/journey">رحلة زاد</a></p>`;
+      <h2 style="margin:16px 0 6px">🧭 أدلة وإرشاد</h2><div class="g3">${[['🗺️', 'خريطة العلم الشرعي', '#/map'], ['🧭', 'اقرأ هذا أولاً', '#/paths'], ['📖', 'المصطلح الشرعي', '#/glossary'], ['❓', 'سؤال اليوم', '#/qotd'], ['🛤️', 'رحلة زاد', '#/journey']].map(f => tile(['', f[2], f[0], f[1]])).join('')}</div>
+      <p style="margin-top:14px"><a class="btn" href="#/all">كل أقسام زاد الأسرة</a></p>`;
   };
 
   /* ---- صلة: اقتراح مرتبط بما تقرأ في صفحة السورة ---- */
@@ -106,6 +107,17 @@
     el.appendChild(d);
   }
 
+  /* ---- تبويبات تجمع الصفحات المتقاربة بعد دمج بنود القائمة ---- */
+  const TABSETS = [[['🗃️ الرفوف', '#/shelf'], ['⬇️ التحميل', '#/library'], ['🔎 البحث', '#/search']], [['🎧 القرّاء', '#/listen'], ['📻 الإذاعات', '#/radio']], [['📚 القصص', '#/literacy/stories'], ['🌙 مسموعة', '#/hekayat']]];
+  function tabs(el) {
+    if (el.querySelector('.zd-tabs')) return;
+    const path = location.hash.split('?')[0], set = TABSETS.find(t => t.some(x => path === x[1] || path.startsWith(x[1] + '/')));
+    if (!set) return;
+    const d = document.createElement('div'); d.className = 'zd-tabs';
+    d.innerHTML = set.map(x => `<a href="${x[1]}" class="${path === x[1] || path.startsWith(x[1] + '/') ? 'on' : ''}">${x[0]}</a>`).join('');
+    el.insertBefore(d, el.firstChild);
+  }
+
   /* ---- ربط الصفحة الرئيسية ---- */
   function homeCards(el) {
     if (el.querySelector('.zd-now')) return;
@@ -114,5 +126,5 @@
     const host = el.querySelector('.zd-today'); if (host) host.after(d); else el.insertBefore(d, el.children[1] || null);
   }
   const prev = POLISH.afterRoute;
-  POLISH.afterRoute = (el, name) => { prev(el, name); try { visit(name); sila(el, name); if (name === 'home') setTimeout(() => homeCards(el), 700); } catch (e) { console.error('G3', e); } };
+  POLISH.afterRoute = (el, name) => { prev(el, name); try { visit(name); sila(el, name); tabs(el); setTimeout(() => tabs(el), 700); if (name === 'home') setTimeout(() => homeCards(el), 700); } catch (e) { console.error('G3', e); } };
 })();
