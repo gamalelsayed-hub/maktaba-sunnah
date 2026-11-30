@@ -19,22 +19,28 @@
     if (LS('setup-off', false) || document.getElementById('zdSetup')) return;
     const list = await items(), left = list.filter(i => !i.d && !LS('setup-skip', []).includes(i.k));
     if (!left.length) { if (!LS('setup-done', false) && list.every(i => i.d)) { SS('setup-done', true); } return; }
-    const b = document.createElement('button'); b.id = 'zdSetup'; b.className = 'zd-circle'; b.setAttribute('aria-label', 'تهيئة زادك: ' + left.length + ' خطوات متبقية');
-    b.innerHTML = `<span>🧭</span><i>${left.length}</i>`;
+    const SH = { loc: ['📍', 'موقع'], adh: ['🔔', 'أذان'], wird: ['☀️', 'ورد'], cz: ['🎛️', 'تخصيص'], lib: ['📚', 'كتب'] };
+    const b = document.createElement('button'); b.id = 'zdSetup'; b.className = 'zd-circle'; b.setAttribute('aria-label', 'تهيئة زادك: ' + left.length + ' خطوات متبقية'); b.setAttribute('aria-expanded', 'false');
+    b.innerHTML = `<span class="zd-ic">🧭</span><i>${left.length}</i>`;
+    const wrap = document.createElement('div'); wrap.id = 'zdFan'; wrap.className = 'zd-fan';
+    const close = () => { wrap.classList.remove('open'); b.classList.remove('open'); b.setAttribute('aria-expanded', 'false'); };
     b.onclick = () => {
-      const m = document.createElement('div'); m.className = 'zd-modal';
-      m.innerHTML = `<div class="zd-box"><h3>🧭 تهيئة زادك</h3><p class="muted">خطوات اختيارية تجعل التطبيق أنسب لك. لا إلزام.</p>
-        ${list.map(i => `<div class="zd-it ${i.d ? 'ok' : ''}"><span>${i.d ? '✅' : '⬜'}</span><b>${esc(i.t)}</b>${i.d ? '' : `<a class="btn sm primary" href="${i.h}" data-close>اضبط الآن</a><button class="btn sm" data-skip="${i.k}">لاحقاً</button>`}</div>`).join('')}
-        <div style="display:flex;gap:8px;margin-top:12px"><button class="btn" data-x>إغلاق</button><button class="btn" data-off>إخفاء الدائرة</button></div></div>`;
-      m.addEventListener('click', e => {
-        const t = e.target;
-        if (t === m || t.closest('[data-x],[data-close]')) { m.remove(); }
-        const s = t.closest('[data-skip]'); if (s) { SS('setup-skip', [...LS('setup-skip', []), s.dataset.skip]); m.remove(); b.remove(); circle(); }
-        if (t.closest('[data-off]')) { SS('setup-off', true); m.remove(); b.remove(); }
-      });
-      document.body.appendChild(m);
+      if (wrap.classList.contains('open')) { close(); return; }
+      const r = b.getBoundingClientRect(), right = r.left + r.width / 2 > innerWidth / 2, R = 150, n = list.length + 1;
+      wrap.innerHTML = '';
+      const mk = (ic, lb, ok, fn, i) => {
+        const a = (90 + (90 / (n - 1)) * i) * Math.PI / 180, dx = (right ? -1 : 1) * (-Math.cos(a)) * R, dy = -Math.sin(a) * R;
+        const e = document.createElement('a'); e.className = 'zd-sat' + (ok ? ' ok' : ''); e.style.setProperty('--dx', dx + 'px');
+        e.style.setProperty('--dy', dy + 'px'); e.style.transitionDelay = (i * 40) + 'ms';
+        e.innerHTML = `<span>${ic}</span><small>${lb}</small>${ok ? '<em>✓</em>' : ''}`; fn(e); wrap.appendChild(e);
+      };
+      list.forEach((it, i) => mk(SH[it.k][0], SH[it.k][1], it.d, e => { e.href = it.h; e.title = it.t; e.onclick = () => close(); }, i));
+      mk('✕', 'إخفاء', false, e => { e.href = 'javascript:void 0'; e.onclick = ev => { ev.preventDefault(); SS('setup-off', true); wrap.remove(); b.remove(); }; }, list.length);
+      wrap.style.cssText = `left:${r.left + r.width / 2}px;top:${r.top + r.height / 2}px`;
+      requestAnimationFrame(() => { wrap.classList.add('open'); b.classList.add('open'); b.setAttribute('aria-expanded', 'true'); });
     };
-    document.body.appendChild(b);
+    document.addEventListener('click', e => { if (!e.target.closest('#zdSetup,#zdFan')) close(); });
+    document.body.appendChild(wrap); document.body.appendChild(b);
   }
 
   const TIPS = {
@@ -73,6 +79,14 @@
     if (host === el) el.insertBefore(d, el.children[1] || null); else host.prepend(d);
   }
   const prev = window.POLISH && POLISH.afterRoute;
-  window.GUIDE2 = { afterRoute(el, name) { try { circle(); tip(el, name); if (name === 'home') { today(el); setTimeout(() => today(el), 600); } } catch (e) { console.error('G2', e) } } };
+  const backShelf = (el, name) => {
+    if (name === 'shelf' || el.querySelector('.zd-back')) return;
+    const ts = +sessionStorage.getItem('from-shelf') || 0;
+    if (ts && Date.now() - ts < 5000) window._zdBack = location.hash;
+    if (!window._zdBack || window._zdBack !== location.hash) return;
+    const a = document.createElement('a'); a.className = 'zd-back btn'; a.href = '#/shelf'; a.textContent = '🗃️ العودة إلى مكتبتي';
+    el.insertBefore(a, el.firstChild);
+  };
+  window.GUIDE2 = { afterRoute(el, name) { try { backShelf(el, name); setTimeout(() => backShelf(el, name), 800); circle(); tip(el, name); if (name === 'home') { today(el); setTimeout(() => today(el), 600); } } catch (e) { console.error('G2', e) } } };
   if (window.POLISH) POLISH.afterRoute = (el, name) => { prev(el, name); GUIDE2.afterRoute(el, name); };
 })();

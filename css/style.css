@@ -1989,8 +1989,18 @@ small { font-size: 12px; }
 .sh-dl { position: absolute; bottom: 0; right: 0; left: 0; background: rgba(0,0,0,.7); font-size: 10.5px; padding: 3px 0; }
 
 /* ===== تهيئة زادك / رفيق زادك / زاد اليوم ===== */
-.zd-circle { position: fixed; inset-inline-start: 12px; bottom: 150px; z-index: 40; width: 48px; height: 48px; border-radius: 50%; border: 2px solid var(--gold-btn, #8f6a16); background: var(--card, #fff); font-size: 22px; box-shadow: 0 2px 8px rgba(0,0,0,.3); }
-.zd-circle i { position: absolute; top: -4px; inset-inline-end: -4px; background: #b3261e; color: #fff; font: 700 12px/18px sans-serif; min-width: 18px; border-radius: 9px; }
+.zd-circle { position: fixed; inset-inline-start: 14px; bottom: 150px; z-index: 60; width: 62px; height: 62px; border-radius: 50%; border: 0; color: #fff; font-size: 28px; background: linear-gradient(135deg, #1c7a63, #0f5a48 60%, #b8902e); box-shadow: 0 6px 18px rgba(15,90,72,.5), 0 0 0 4px rgba(232,197,102,.35); animation: zdPulse 2.6s infinite; transition: transform .25s; }
+.zd-circle.open { transform: rotate(45deg) scale(.92); animation: none; } .zd-circle .zd-ic { display: inline-block; }
+.zd-circle i { position: absolute; top: -5px; inset-inline-end: -5px; background: #d9382c; color: #fff; font: 700 13px/22px sans-serif; min-width: 22px; border-radius: 11px; border: 2px solid #fff; transform: rotate(0); }
+.zd-circle.open i { display: none; }
+@keyframes zdPulse { 0%,100% { box-shadow: 0 6px 18px rgba(15,90,72,.5), 0 0 0 4px rgba(232,197,102,.35); } 50% { box-shadow: 0 6px 18px rgba(15,90,72,.5), 0 0 0 11px rgba(232,197,102,0); } }
+.zd-fan { position: fixed; z-index: 59; width: 0; height: 0; pointer-events: none; }
+.zd-sat { position: absolute; width: 58px; height: 58px; margin: -29px 0 0 -29px; border-radius: 50%; background: var(--card, #fff); color: #0f5a48; display: flex; flex-direction: column; align-items: center; justify-content: center; text-decoration: none; box-shadow: 0 4px 12px rgba(0,0,0,.3); border: 2px solid #e8c566; opacity: 0; transform: translate(0, 0) scale(.3); transition: transform .3s cubic-bezier(.2,1.4,.4,1), opacity .2s; }
+.zd-sat span { font-size: 20px; line-height: 1; } .zd-sat small { font-size: 11px; margin-top: 2px; font-weight: 700; }
+.zd-sat em { position: absolute; top: -4px; inset-inline-end: -4px; background: #1c7a63; color: #fff; border-radius: 50%; width: 18px; height: 18px; font: 700 12px/18px sans-serif; text-align: center; }
+.zd-sat.ok { background: #e6f4ee; }
+.zd-fan.open { pointer-events: auto; } .zd-fan.open .zd-sat { opacity: 1; transform: translate(var(--dx), var(--dy)) scale(1); }
+.zd-back { display: inline-block; margin-bottom: 8px; }
 .zd-modal { position: fixed; inset: 0; background: rgba(0,0,0,.5); z-index: 300; display: flex; align-items: flex-end; justify-content: center; }
 .zd-box { background: var(--card, #fff); width: 100%; max-width: 520px; border-radius: 16px 16px 0 0; padding: 16px; max-height: 85vh; overflow: auto; }
 .zd-it { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid rgba(0,0,0,.08); flex-wrap: wrap; } .zd-it b { flex: 1; min-width: 120px; } .zd-it.ok b { opacity: .6; }

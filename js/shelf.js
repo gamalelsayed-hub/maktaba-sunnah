@@ -8,8 +8,21 @@
     { k: 'fiqh', t: '⚖️ الفقه وقواعده', types: ['fiqh', 'fiqhbook', 'qawaid', 'matn'], hue: [215, 230] },
     { k: 'sira', t: '🕌 السيرة والتاريخ والتراجم', types: ['sira', 'sirabook', 'tarikhbook', 'sahaba'], hue: [345, 5] },
     { k: 'adab', t: '🌿 الدعوة والأدب', types: ['dawahbook', 'adabbook', 'diwan'], hue: [265, 285] },
-    { k: 'other', t: '📚 كتب أخرى', types: ['other'], hue: [40, 48] }
+    { k: 'aqeeda', t: '☪️ العقيدة والتوحيد', types: [], hue: [190, 205], kw: ['عقيد', 'توحيد', 'ايمان', 'الاسماء والصفات', 'الواسطية', 'الطحاوي', 'العقائد', 'الملل والنحل', 'الفرق'] },
+    { k: 'usul', t: '🧩 أصول الفقه', types: [], hue: [250, 262], kw: ['اصول الفقه', 'الاصول', 'الورقات', 'المستصفى', 'الموافقات', 'الرسالة', 'روضة الناظر', 'مقاصد'] },
+    { k: 'lugha', t: '✒️ اللغة والنحو والبلاغة', types: [], hue: [95, 110], kw: ['نحو', 'صرف', 'لغة', 'اللغه', 'بلاغ', 'معجم', 'قاموس', 'لسان العرب', 'الاجرومية', 'الفية', 'اعراب', 'عروض', 'قواعد الاملاء'] },
+    { k: 'tazkiya', t: '🤲 التزكية والرقائق والآداب', types: [], hue: [320, 335], kw: ['رقائق', 'الزهد', 'تزكية', 'مدارج السالكين', 'الاذكار', 'الادعية', 'رياض الصالحين', 'احياء علوم', 'صيد الخاطر', 'الفوائد', 'الوابل', 'الرقاق', 'التوبة', 'الصبر'] },
+    { k: 'other', t: '📚 متفرقات', types: ['other'], hue: [40, 48] }
   ];
+  const norm = x => (window.AR && AR.normalize ? AR.normalize(x || '') : String(x || ''));
+  /* تصنيف الكتب غير المصنَّفة بالنوع بحسب عنوانها */
+  const shelfOf = b => {
+    const t = b.type || 'other', f = SHELVES.find(s => s.types.includes(t) && s.k !== 'other');
+    if (f) return f.k;
+    const n = norm(b.title);
+    for (const s of SHELVES) if (s.kw && s.kw.some(w => n.includes(norm(w)))) return s.k;
+    return 'other';
+  };
   const hash = s => { let h = 7; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return h; };
   const cover = (b, sh, have) => {
     const h = hash(b.id), hue = sh.hue[0] + (h % 3) * ((sh.hue[1] - sh.hue[0]) / 2) + ((h >> 3) % 14) - 7, sat = 38 + (h >> 5) % 18, lt = 24 + (h >> 7) % 10;
@@ -27,9 +40,10 @@
       const n = per(el);
       let html = '', total = 0;
       SHELVES.forEach(sh => {
-        let list = all.filter(b => sh.types.includes(b.type || 'other') || (sh.k === 'other' && !SHELVES.some(s => s.types.includes(b.type))));
+        const secHit = nq && norm(sh.t).includes(nq);
+        let list = all.filter(b => shelfOf(b) === sh.k);
         if (only) list = list.filter(b => b.count && !b.sample);
-        if (nq) list = list.filter(b => N((b.title || '') + ' ' + (b.author || '')).includes(nq));
+        if (nq && !secHit) list = list.filter(b => N((b.title || '') + ' ' + (b.author || '')).includes(nq));
         list.sort((x, y) => (y.count ? 1 : 0) - (x.count ? 1 : 0) || String(x.title).localeCompare(String(y.title), 'ar'));
         if (!list.length) return; total += list.length;
         html += `<section class="sh-sec"><h2 class="sh-h">${sh.t} <small>${list.length}</small></h2><div class="sh-case">`;
@@ -41,13 +55,14 @@
     };
     el.innerHTML = `<h1>🗃️ مكتبتي</h1>
       <div class="sub muted">كتبك على رفوفها بحسب فنونها. اضغط كتاباً ليُفتح.</div>
-      <div class="sh-tools"><input type="search" id="shQ" placeholder="ابحث في مكتبتي بالعنوان أو المؤلف…"><label class="sh-chk"><input type="checkbox" id="shOnly" checked> المحمَّلة فقط</label><span id="shCnt" class="muted"></span></div>
+      <div class="sh-tools"><input type="search" id="shQ" placeholder="ابحث باسم كتاب أو مؤلف أو قسم…"><label class="sh-chk"><input type="checkbox" id="shOnly" checked> المحمَّلة فقط</label><span id="shCnt" class="muted"></span></div>
       <div id="shBody"></div>
       <div style="margin:14px 0"><a class="btn" href="#/library">⬇ تحميل المزيد من الكتب</a></div>`;
     el.querySelector('#shQ').oninput = e => { q = e.target.value.trim(); draw(); };
     el.querySelector('#shOnly').onchange = e => { only = e.target.checked; draw(); };
     let rw = el.clientWidth; const ro = () => { if (!document.body.contains(el)) { window.removeEventListener('resize', ro); return; } if (Math.abs(el.clientWidth - rw) > 30) { rw = el.clientWidth; draw(); } };
     window.addEventListener('resize', ro);
+    el.addEventListener('click', e => { const a = e.target.closest('a.sh-book:not(.off)'); if (a) sessionStorage.setItem('from-shelf', String(Date.now())); });
     draw();
   };
 })();
