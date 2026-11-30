@@ -32,7 +32,7 @@
   };
 
   async function lesson(el, x, done) {
-    if (!x) { location.hash = '#/wajib'; return; }
+    if (!x) { location.replace('#/wajib'); return; }
     const u = unitOf(x.u), nx = W.items.find(y => y.i === x.i + 1);
     const [q, opts, a] = x.q;
     el.innerHTML = `<a class="btn sm" href="#/wajib">← ما لا يسع المسلم جهله</a>

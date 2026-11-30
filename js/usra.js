@@ -126,7 +126,7 @@
 
   // ===== صفحة الفرد =====
   async function member(el, u, id) {
-    const m = u.members.find(x => x.id === id); if (!m) { location.hash = '#/usra'; return; }
+    const m = u.members.find(x => x.id === id); if (!m) { location.replace('#/usra'); return; }
     const T = tasksOf(m), d = doneOf(u, m), kid = isChild(m);
     let bayt = null; try { bayt = await DB.setting('bayt'); } catch (e) { }
     const chores = ((bayt && bayt.chores) || []).filter(c => (c.who || '').split(/[،,]/).map(s => s.trim()).includes(m.name));

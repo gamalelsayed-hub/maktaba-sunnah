@@ -56,7 +56,7 @@
     el.innerHTML = back('#/' + root, rootT) + hero(tk.ic + ' ' + tk.t, tk.d) + tools + `<div class="lg-list">${tk.lessons.map((l, i) => `<a class="lg-row${dn.has(k + ':' + l.id) ? ' ok' : ''}" href="#/${root}/${k}/${l.id}"><span class="lg-n">${dn.has(k + ':' + l.id) ? '✓' : D(i + 1)}</span><b>${esc(l.t)}</b></a>`).join('')}</div>`;
   }
   async function lessonView(el, l, all, base, baseT, k) {
-    if (!l) { location.hash = base; return; }
+    if (!l) { location.replace(base); return; }
     const i = all.indexOf(l), nx = all[i + 1], pv = all[i - 1], key = k === 'nahw' ? l.id : k + ':' + l.id;
     el.innerHTML = back(base, baseT) + `<h1 class="lg-t">${esc(l.t)}</h1>
       <div class="card lg-idea"><b>💡 الفكرة ببساطة</b><p>${esc(l.idea)}</p></div>

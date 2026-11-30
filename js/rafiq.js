@@ -144,7 +144,7 @@
         <a class="btn" href="#/sahaba">👥 سير الصحابة كاملة</a>`;
       return;
     }
-    const s = secs.find(x => x.id === sec); if (!s) { location.hash = '#/rafiq'; return; }
+    const s = secs.find(x => x.id === sec); if (!s) { location.replace('#/rafiq'); return; }
     el.innerHTML = `<a class="btn sm" href="#/rafiq">← رفيق</a><h1>${s.ic} ${esc(s.name)}</h1><p>${esc(s.intro)}</p>
       ${s.items.map((x, i) => `<div class="card tb-item"><h3>${D(i + 1)}. ${esc(x.t)}</h3>${x.d ? `<p>${esc(x.d)}</p>` : ''}${ev(x.ev)}</div>`).join('')}
       ${s.id === 'jism' ? `<a class="card rq-fitcta" href="#/rafiq/fit">${box('squat')}<div><b>💪 ابدأ تماريني</b><div class="muted">برامج بمؤقت ورسوم متحركة</div></div></a><div class="card"><h3>⚖️ مؤشر كتلة الجسم</h3><div class="bt-add"><input id="bmW" inputmode="decimal" placeholder="الوزن (كجم)" style="width:110px"><input id="bmH" inputmode="decimal" placeholder="الطول (سم)" style="width:110px"><button class="btn primary" id="bmGo">احسب</button></div><div id="bmR"></div><small class="muted">لمن تجاوز ١٨ سنة؛ أما الأصغر فيُقاس بمنحنيات النمو عند الطبيب.</small></div>` : ''}

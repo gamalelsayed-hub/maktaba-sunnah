@@ -81,7 +81,7 @@
       if (t >= T) {
         cleanup();
         if (page >= N_PAGES) { stopAuto(); ui(); if (window.APP) APP.toast('انتهى المصحف 🌿'); return; }
-        location.hash = '#/mushaf/' + (page + 1); return; // الصفحة التالية تستأنف التمرير تلقائياً
+        location.replace('#/mushaf/' + (page + 1)); return; // الصفحة التالية تستأنف التمرير تلقائياً
       }
       const r = wrap.getBoundingClientRect(), top = r.top + window.scrollY, vh = window.innerHeight;
       const maxS = Math.max(0, document.documentElement.scrollHeight - vh);

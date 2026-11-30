@@ -154,7 +154,7 @@
   V.book = async (el, [id], params) => {
     const b = APP.state.books[id];
     if (!b) { el.innerHTML = '<div class="warn">الكتاب غير موجود.</div>'; return; }
-    if (b.type === 'quran') { location.hash = '#/quran'; return; }
+    if (b.type === 'quran') { location.replace('#/quran'); return; }
     let items = (await DB.byIndex('items', 'bookId', id)).filter(x => APP.visible(x.id));
     const head = `<h1>${esc(b.title)}</h1><div class="sub">${esc(b.author || '')}${b.rights ? ' — <b>' + esc(b.rights) + '</b>' : ''}</div>`;
     if (!items.length) { el.innerHTML = head + `<div class="warn">هذا الرف فارغ — الكتاب لم يُستورد بعد. <a href="#/library">استيراد الآن</a></div>`; return; }

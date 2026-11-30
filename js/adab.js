@@ -34,7 +34,7 @@
   };
 
   async function poet(el, p, bahr) {
-    if (!p) { location.hash = '#/adab'; return; }
+    if (!p) { location.replace('#/adab'); return; }
     const its = await items(p.id);
     const bh = [...new Set(its.map(i => i.chapter))];
     const list = bahr ? its.filter(i => i.chapter === bahr) : its;

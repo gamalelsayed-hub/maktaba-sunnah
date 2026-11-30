@@ -92,7 +92,7 @@
   // ===== شاشة الورد =====
   V.wird = async el => {
     const me = await get();
-    if (!me) { location.hash = '#/me'; return; }
+    if (!me) { location.replace('#/me'); return; }
     const por = portion(me), log = me.wird.log || {}, done = !!log[today()];
     const ayat = (await DB.byIndex('items', 'bookId', 'quran')).filter(x => por.some(([s, a]) => s === x.surah && a === x.ayah));
     const key = x => x.surah * 1000 + x.ayah; ayat.sort((a, b) => key(a) - key(b));

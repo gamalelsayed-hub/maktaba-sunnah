@@ -49,7 +49,7 @@
   };
 
   function era(el, e) {
-    if (!e) { location.hash = '#/tarikh'; return; }
+    if (!e) { location.replace('#/tarikh'); return; }
     const i = T.eras.indexOf(e), prev = T.eras[i - 1], next = T.eras[i + 1];
     el.innerHTML = `<a class="btn sm" href="#/tarikh">← العصور</a>
       <div class="rf-hero th-hero"><h1>${e.ic} ${esc(e.t)}</h1><div class="th-y">${esc(e.y)}</div></div>
@@ -63,7 +63,7 @@
   }
 
   function country(el, c) {
-    if (!c) { location.hash = '#/tarikh/buldan'; return; }
+    if (!c) { location.replace('#/tarikh/buldan'); return; }
     el.innerHTML = `<a class="btn sm" href="#/tarikh/buldan">← البلدان</a>
       <div class="rf-hero th-hero"><h1>${c.ic} ${esc(c.n)}</h1></div>
       <div class="card th-sum">${esc(c.s)}</div>

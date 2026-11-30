@@ -57,7 +57,7 @@
     const K = await load();
     // ===== قراءة ورد =====
     if (parts && parts[0] === 'read' && K.active) {
-      const i = +parts[1], p = K.active.parts[i]; if (!p) { location.hash = '#/khatma'; return; }
+      const i = +parts[1], p = K.active.parts[i]; if (!p) { location.replace('#/khatma'); return; }
       const list = await ayatOf(p);
       const all = await DB.byIndex('items', 'bookId', 'quran'); const map = new Map(all.map(x => [x.surah + ':' + x.ayah, x]));
       el.innerHTML = `<div class="row"><h1>📖 الورد ${D(i + 1)} من ${D(K.active.parts.length)}</h1><span class="spacer"></span><a class="btn sm" href="#/khatma">← الختمة</a></div>

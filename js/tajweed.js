@@ -207,7 +207,7 @@
       return;
     }
     const i = L.findIndex(l => l.id === id), l = L[i];
-    if (!l) { location.hash = '#/tajweed'; return; }
+    if (!l) { location.replace('#/tajweed'); return; }
     el.innerHTML = `<div class="row"><h1>${AR.toArabicDigits(i + 1)}. ${esc(l.t)}</h1><span class="spacer"></span>${i > 0 ? `<a class="btn" href="#/tajweed/${L[i - 1].id}">السابق</a>` : ''}<a class="btn" href="#/tajweed">الدروس</a>${i < L.length - 1 ? `<a class="btn" href="#/tajweed/${L[i + 1].id}">التالي</a>` : ''}</div>
       <div class="card lesson">${l.body}</div>
       <h2>🔊 أمثلة من المصحف — استمع ثم ردّد</h2>

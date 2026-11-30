@@ -67,7 +67,7 @@
     } else if (tab === 'hisn') {
       if (cat) {
         const c = d.hisn.find(x => String(x.id) === String(cat));
-        if (!c) { location.hash = '#/adhkar/hisn'; return; }
+        if (!c) { location.replace('#/adhkar/hisn'); return; }
         list = c.items.map((x, i) => ({ ...x, key: 'h' + c.id + '_' + i }));
         const i = d.hisn.indexOf(c);
         body = `<div class="row" style="margin-bottom:10px"><a class="btn sm" href="#/adhkar/hisn">← الأبواب</a><h2 style="margin:0;flex:1">${esc(c.title)}</h2></div>
