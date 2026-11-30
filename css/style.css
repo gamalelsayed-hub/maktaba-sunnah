@@ -2046,3 +2046,5 @@ small { font-size: 12px; }
 .zd-step.ok .zd-st-t { opacity: .6; } .zd-st-i { font-size: 24px; flex: none; }
 .zd-st-t { flex: 1; display: flex; flex-direction: column; } .zd-st-t small { color: var(--muted, #666); font-size: 12.5px; line-height: 1.5; }
 .zd-st-a { display: flex; flex-direction: column; gap: 4px; flex: none; }
+
+.zd-circle.allok { width: 48px; height: 48px; font-size: 22px; opacity: .85; }

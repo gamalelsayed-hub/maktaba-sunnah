@@ -19,7 +19,8 @@
   }
   function card() {
     const q = get(), o = ord(q);
-    return `<details class="card cz-card" data-k="qg"><summary><b>🧩 مجموعات «ابدأ من هنا»</b></summary><p class="muted" style="margin:6px 0">أظهر المجموعة أو أخفِها، واجعلها مفتوحة أو مطويّة عند فتح الرئيسية، ورتّبها.</p>` +
+    const off = (() => { try { return !!JSON.parse(localStorage.getItem('setup-off')); } catch (e) { return false; } })();
+    return `<details class="card cz-card" data-k="qg"><summary><b>🧩 الرئيسية ودائرة التهيئة</b></summary><div class="cz-row"><b style="flex:1">🧭 دائرة «تهيئة زادك» الطافية</b><label class="cz-sw"><input type="checkbox" data-qgs="circle:x" ${off ? '' : 'checked'}> <span>إظهار</span></label></div><p class="muted" style="margin:6px 0">مجموعات «ابدأ من هنا»:</p><p class="muted" style="margin:6px 0">أظهر المجموعة أو أخفِها، واجعلها مفتوحة أو مطويّة عند فتح الرئيسية، ورتّبها.</p>` +
       o.map(([k, t], i) => `<div class="cz-row"><b style="flex:1">${t}</b>
         <label class="cz-sw"><input type="checkbox" data-qgs="show:${k}" ${q.hide.includes(k) ? '' : 'checked'}> <span>إظهار</span></label>
         <label class="cz-sw"><input type="checkbox" data-qgs="open:${k}" ${q.open.includes(k) ? 'checked' : ''}> <span>مفتوحة</span></label>
@@ -28,7 +29,7 @@
   /* يُستدعى من صفحة التخصيص؛ يعيد true إذا عالج الحدث */
   function handle(e, redraw) {
     const t = e.target, c = get();
-    if (t.dataset && t.dataset.qgs) { const [w, k] = t.dataset.qgs.split(':'); if (w === 'show') c.hide = t.checked ? c.hide.filter(x => x !== k) : [...new Set([...c.hide, k])]; else c.open = t.checked ? [...new Set([...c.open, k])] : c.open.filter(x => x !== k); put(c); return true; }
+    if (t.dataset && t.dataset.qgs) { const [w, k] = t.dataset.qgs.split(':'); if (w === 'circle') { try { localStorage.setItem('setup-off', t.checked ? 'false' : 'true'); if (t.checked) localStorage.setItem('setup-skip', '[]'); } catch (e) { } if (window.GUIDE2) GUIDE2.refresh(); return true; } if (w === 'show') c.hide = t.checked ? c.hide.filter(x => x !== k) : [...new Set([...c.hide, k])]; else c.open = t.checked ? [...new Set([...c.open, k])] : c.open.filter(x => x !== k); put(c); return true; }
     const b = t.closest && t.closest('[data-qgm]'); if (b) { const [k, d] = b.dataset.qgm.split(':'), keys = ord(c).map(x => x[0]), i = keys.indexOf(k), j = i + +d; if (j >= 0 && j < keys.length) { [keys[i], keys[j]] = [keys[j], keys[i]]; c.order = keys; put(c); redraw(); } return true; }
     return false;
   }

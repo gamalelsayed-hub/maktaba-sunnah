@@ -18,11 +18,11 @@
   async function circle() {
     if (LS('setup-off', false) || document.getElementById('zdSetup')) return;
     const list = await items(), left = list.filter(i => !i.d && !LS('setup-skip', []).includes(i.k));
-    if (!left.length) { if (!LS('setup-done', false) && list.every(i => i.d)) { SS('setup-done', true); } return; }
+    if (!left.length && !LS('setup-done', false) && list.every(i => i.d)) SS('setup-done', true);
     const DESC = { loc: 'حدّد موقعك لتظهر مواقيت الصلاة الصحيحة', adh: 'فعّل تنبيه الأذان في وقته', wird: 'اختر وردك القرآني اليومي', cz: 'خصّص الخط والاختصارات وشكل الرئيسية', lib: 'حمّل الكتب التي تحتاجها لمكتبتك', hide: 'إخفاء هذه الدائرة' };
     const SH = { loc: ['📍', 'موقع'], adh: ['🔔', 'أذان'], wird: ['☀️', 'ورد'], cz: ['🎛️', 'تخصيص'], lib: ['📚', 'كتب'] };
-    const b = document.createElement('button'); b.id = 'zdSetup'; b.className = 'zd-circle'; b.setAttribute('aria-label', 'تهيئة زادك: ' + left.length + ' خطوات متبقية'); b.setAttribute('aria-expanded', 'false');
-    b.innerHTML = `<span class="zd-ic">🧭</span><i>${left.length}</i>`;
+    const b = document.createElement('button'); b.id = 'zdSetup'; b.className = 'zd-circle'; b.setAttribute('aria-label', left.length ? 'تهيئة زادك: ' + left.length + ' خطوات متبقية' : 'تهيئة زادك: كل الخطوات مكتملة'); if (!left.length) b.classList.add('allok'); b.setAttribute('aria-expanded', 'false');
+    b.innerHTML = `<span class="zd-ic">🧭</span>${left.length ? `<i>${left.length}</i>` : ''}`;
     const wrap = document.createElement('div'); wrap.id = 'zdFan'; wrap.className = 'zd-fan';
     const close = () => { wrap.classList.remove('open'); b.classList.remove('open'); b.setAttribute('aria-expanded', 'false'); };
     b.onclick = () => {
@@ -92,6 +92,6 @@
     const a = document.createElement('a'); a.className = 'zd-back btn'; a.href = '#/shelf'; a.textContent = '🗃️ العودة إلى مكتبتي';
     el.insertBefore(a, el.firstChild);
   };
-  window.GUIDE2 = { afterRoute(el, name) { try { backShelf(el, name); setTimeout(() => backShelf(el, name), 800); circle(); tip(el, name); if (name === 'home') { today(el); setTimeout(() => today(el), 600); } } catch (e) { console.error('G2', e) } } };
+  window.GUIDE2 = { refresh() { document.getElementById('zdSetup')?.remove(); document.getElementById('zdFan')?.remove(); circle(); }, afterRoute(el, name) { try { backShelf(el, name); setTimeout(() => backShelf(el, name), 800); circle(); tip(el, name); if (name === 'home') { today(el); setTimeout(() => today(el), 600); } } catch (e) { console.error('G2', e) } } };
   if (window.POLISH) POLISH.afterRoute = (el, name) => { prev(el, name); GUIDE2.afterRoute(el, name); };
 })();
