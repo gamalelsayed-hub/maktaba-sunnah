@@ -13,6 +13,7 @@
     host.querySelectorAll('details.qg').forEach(d => {
       const k = d.dataset.g; d.style.display = q.hide.includes(k) ? 'none' : '';
       d.open = q.open.includes(k);
+      if (d.dataset.qb) return; d.dataset.qb = '1';
       d.addEventListener('toggle', () => { const c = get(); c.open = d.open ? [...new Set([...c.open, k])] : c.open.filter(x => x !== k); put(c); });
     });
   }

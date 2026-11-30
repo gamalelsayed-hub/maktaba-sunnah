@@ -164,5 +164,5 @@
     const host = el.querySelector('.zd-today'); if (host) host.after(d); else el.insertBefore(d, el.children[1] || null);
   }
   const prev = POLISH.afterRoute;
-  POLISH.afterRoute = (el, name) => { prev(el, name); try { visit(name); sila(el, name); tabs(el); setTimeout(() => tabs(el), 700); if (name === 'home') setTimeout(() => homeCards(el), 700); } catch (e) { console.error('G3', e); } };
+  POLISH.afterRoute = (el, name) => { prev(el, name); try { visit(name); sila(el, name); tabs(el); [500, 1200, 2500, 5000].forEach(t => setTimeout(() => { if (document.body.contains(el)) tabs(el); }, t)); if (name === 'home') setTimeout(() => homeCards(el), 700); } catch (e) { console.error('G3', e); } };
 })();
