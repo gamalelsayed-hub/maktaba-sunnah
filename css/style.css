@@ -1997,3 +1997,4 @@ small { font-size: 12px; }
 .zd-tip { display: flex; gap: 10px; align-items: center; background: #fff8e1; border: 1px solid #e8c566; border-radius: 12px; padding: 10px 12px; margin: 8px 0; color: #4a3b10; }
 .zd-tip > div { flex: 1; font-size: 14px; }
 .zd-today { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; } .zd-today div { flex: 1; min-width: 160px; }
+.zd-now { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; } .zd-now b { width: 100%; }
