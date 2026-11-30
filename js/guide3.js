@@ -80,12 +80,50 @@
   }
   V.now = async el => { const [t, h] = now(); location.replace(h); };
 
-  /* ---- رحلة زاد ---- */
-  const JOURNEY = [['أنجز وردك اليوم', 'wird', '#/wird'], ['اقرأ من المصحف', 'quran', '#/quran'], ['افتح أذكار اليوم', 'adhkar', '#/adhkar'], ['اضبط مواقيت الصلاة', 'prayer', '#/prayer'], ['افتح الأربعين النووية', 'arbaeen', '#/arbaeen'], ['زر مكتبتك', 'shelf', '#/shelf'], ['جرّب اختبار الحفظ', 'tasmee', '#/tasmee?new=1']];
+  /* ---- رحلة زاد: مسار إرشادي لاستثمار كل ميزة ---- */
+  const STAGES = [
+    ['🚀 ابدأ بداية صحيحة', [
+      ['prayer', '#/prayer', '🕌', 'اضبط موقعك والأذان', 'تظهر لك مواقيت صلاتك الدقيقة ويصلك الأذان في وقته، وتجد الودجت والإشعار الدائم.'],
+      ['customize', '#/customize', '🎛️', 'اجعل التطبيق على مقاسك', 'رتّب الرئيسية والأقسام وغيّر الخط، فلا ترى إلا ما تحتاجه.'],
+      ['wird', '#/wird', '☀️', 'حدّد وردك اليومي', 'ورد قرآني يناسب وقتك، مع تتبّع ما أنجزته كل يوم.'],
+      ['adhkar', '#/adhkar', '📿', 'أذكار الصباح والمساء', 'حصن يومك، وتجد معها المسبحة الإلكترونية.']]],
+    ['📖 مع القرآن', [
+      ['quran', '#/quran', '📖', 'اقرأ المصحف مع التفسير', 'اضغط على أي آية لتفسيرها أو نسخها أو مشاركتها.'],
+      ['listen', '#/listen', '🎧', 'استمع للقرآن', 'قرّاء متعددون، ويمكنك الاستماع أثناء العمل.'],
+      ['khatma', '#/khatma', '📅', 'ابدأ خطة ختمة', 'خطة بمقدار يومي مناسب لك مع تذكير.'],
+      ['tasmee', '#/tasmee?new=1', '📝', 'اختبر حفظك', 'اقرأ من حفظك ويُصحّح لك التطبيق.'],
+      ['hifz', '#/hifz', '🧠', 'راجع محفوظك', 'جدول مراجعة ذكي يذكّرك بما يحتاج مراجعة.'],
+      ['tajweed', '#/tajweed', '🎙️', 'تعلّم التجويد', 'دروس مختصرة وتدريب على الأحكام.']]],
+    ['🎓 مع العلم', [
+      ['ask', '#/ask', '❓', 'اسأل عن مسألة', 'ابحث في مسألة فقهية بعينها وانظر أقوال أهل العلم.'],
+      ['hadith', '#/hadith', '📜', 'تصفّح الحديث وشروحه', 'متون الأحاديث وشروحها في مكان واحد.'],
+      ['fiqh', '#/fiqh', '⚖️', 'قارن بين المذاهب', 'أقوال المذاهب في المسألة نفسها.'],
+      ['sira', '#/sira', '🕌', 'السيرة على خط زمني', 'أحداث السيرة والخلفاء بترتيب السنين.'],
+      ['sahaba', '#/sahaba', '👥', 'تعرّف على الصحابة', 'تراجم وبحث بالأسماء.'],
+      ['talab', '#/talab', '🎓', 'منهج طلب العلم', 'ترتيب متدرّج إن أردت أن تتعلم بنظام.']]],
+    ['🗃️ مكتبتك وأدواتك', [
+      ['library', '#/library', '⬇️', 'حمّل كتباً تهمّك', 'اختر ما تحتاجه فقط من آلاف الكتب.'],
+      ['shelf', '#/shelf', '🗃️', 'افتح مكتبتي', 'كتبك على رفوف بحسب العلوم، واضغط الكتاب ليُفتح.'],
+      ['search', '#/search', '🔎', 'ابحث في كل شيء', 'بحث في النصوص والكتب، حتى بالصوت.'],
+      ['saved', '#/saved', '⭐', 'احفظ هوامشك', 'علّم ما يعجبك وسجّل ملاحظاتك ليبقى معك.'],
+      ['glossary', '#/glossary', '📖', 'المصطلح الشرعي', 'تعريفات موجزة لما يمرّ بك من مصطلحات.']]],
+    ['👨‍👩‍👧 مع أسرتك', [
+      ['usra', '#/usra', '🔗', 'اربط جوالات الأسرة', 'مزامنة أسرتك وقائمة التسوق ومهام البيت.'],
+      ['majlis', '#/majlis', '🕌', 'ابدأ مجلس الأسرة', 'سؤال أسبوعي وتحدٍّ وكلمة طيبة.'],
+      ['kids', '#/kids', '🧒', 'ركن الأطفال', 'حفظ وقصص وأناشيد وألعاب للصغار.'],
+      ['zakat', '#/zakat', '💰', 'احسب زكاتك', 'حاسبة سهلة بحسب نوع مالك.']]]
+  ];
+  const allSteps = () => STAGES.flatMap(s => s[1]);
+  const manual = () => LS('journey-done', []);
+  const isDone = k => !!LS('visits', {})[k] || manual().includes(k);
+  const nextStep = () => allSteps().find(s => !isDone(s[0]));
   V.journey = async el => {
-    const v = LS('visits', {}), done = JOURNEY.filter(j => v[j[1]]).length;
-    el.innerHTML = `<h1>🛤️ رحلة زاد</h1><div class="sub muted">خطوات صغيرة تعرّفك بالتطبيق: ${done} من ${JOURNEY.length}</div><progress max="${JOURNEY.length}" value="${done}" style="width:100%"></progress>` +
-      JOURNEY.map(([t, k, h]) => `<a class="card" href="${h}" style="display:flex;gap:10px;align-items:center"><span>${v[k] ? '✅' : '⬜'}</span><b>${t}</b></a>`).join('') + (done === JOURNEY.length ? '<div class="card">🎉 أتممت الرحلة، بارك الله فيك.</div>' : '');
+    const all = allSteps(), done = all.filter(s => isDone(s[0])).length, pct = Math.round(done * 100 / all.length), nx = nextStep();
+    el.innerHTML = `<h1>🛤️ رحلة زاد</h1><div class="sub muted">مسار يعلّمك كيف تستفيد من كل ميزة في التطبيق. خطوة صغيرة كل يوم تكفي.</div>
+      <div class="card zd-jhead"><div class="zd-ring" style="--p:${pct}"><b>${pct}%</b></div><div><b>${done} من ${all.length} خطوة</b>${nx ? `<div class="muted" style="margin:4px 0">الخطوة التالية: ${nx[2]} ${esc(nx[3])}</div><a class="btn primary sm" href="${nx[1]}">ابدأها الآن</a>` : '<div>🎉 أتممت الرحلة، بارك الله فيك!</div>'}</div></div>` +
+      STAGES.map(([t, st]) => { const d = st.filter(s => isDone(s[0])).length; return `<details class="card zd-stage" ${d < st.length ? 'open' : ''}><summary><b>${t}</b> <small class="muted">${d}/${st.length}</small></summary>` +
+        st.map(s => `<div class="zd-step ${isDone(s[0]) ? 'ok' : ''}"><span class="zd-st-i">${s[2]}</span><div class="zd-st-t"><b>${esc(s[3])}</b><small>${esc(s[4])}</small></div><div class="zd-st-a"><a class="btn sm ${isDone(s[0]) ? '' : 'primary'}" href="${s[1]}">${isDone(s[0]) ? 'افتح' : 'جرّبها'}</a><button class="btn sm" data-jd="${s[0]}" aria-label="${isDone(s[0]) && manual().includes(s[0]) ? 'إلغاء الإنجاز' : 'تم'}">${isDone(s[0]) ? '✅' : '☐'}</button></div></div>`).join('') + '</details>'; }).join('');
+    el.querySelectorAll('[data-jd]').forEach(b => b.onclick = () => { const k = b.dataset.jd, m = manual(); if (LS('visits', {})[k] && !m.includes(k)) return APP.toast('أُنجزت تلقائياً لأنك زرت الصفحة'); SS('journey-done', m.includes(k) ? m.filter(x => x !== k) : [...m, k]); APP.rerender(); });
   };
 
   /* ---- مركز أدواتك ---- */
@@ -122,7 +160,7 @@
   function homeCards(el) {
     if (el.querySelector('.zd-now')) return;
     const [t, h] = now(), [q] = qotd(), d = document.createElement('div'); d.className = 'zd-now card';
-    d.innerHTML = `<b>ماذا أقرأ الآن؟</b><a class="btn sm primary" href="${h}">${esc(t)}</a><a class="btn sm" href="#/qotd">❓ ${esc(q)}</a><a class="btn sm" href="#/map">🗺️ خريطة العلم</a><a class="btn sm" href="#/tools">🧰 أدواتك</a>`;
+    const nx = nextStep(); d.innerHTML = `<b>ماذا أقرأ الآن؟</b><a class="btn sm primary" href="${h}">${esc(t)}</a><a class="btn sm" href="#/qotd">❓ ${esc(q)}</a><a class="btn sm" href="#/map">🗺️ خريطة العلم</a><a class="btn sm" href="#/tools">🧰 أدواتك</a>${nx ? `<a class="btn sm" href="#/journey">🛤️ رحلتك: ${esc(nx[3])}</a>` : ''}`;
     const host = el.querySelector('.zd-today'); if (host) host.after(d); else el.insertBefore(d, el.children[1] || null);
   }
   const prev = POLISH.afterRoute;

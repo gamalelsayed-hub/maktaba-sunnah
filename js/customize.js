@@ -131,6 +131,7 @@
         ${D('tabs', '📌 اختصارات الشريط السفلي', `${tabRows}<div class="cz-row"><select id="czAddTab" ${tabs.length >= 4 ? 'disabled' : ''}><option value="">＋ إضافة اختصار…</option>${addOpts}</select></div><div class="muted" style="font-size:12.5px">حتى ٤ اختصارات ويبقى زر «المزيد». ويمكنك أيضاً تثبيت أي صفحة من قائمة الأقسام بزر 📌.</div><div class="cz-row"><button class="btn sm" data-act="tabsdef">استرجاع اختصارات الشريط الافتراضية</button></div>`)}
         ${D('secs', '🗂️ الأقسام والصفحات الفرعية', secHtml, 'أوقف المفتاح لإخفاء قسم كامل أو صفحة بعينها من القائمة الجانبية ومن بطاقات الرئيسية وصفحات الأقسام. «الإعدادات» و«التخصيص» لا تُخفى. وبالأسهم ↑↓ ترتّب الأقسام في القائمة.')}
         ${D('blocks', '🏠 كتل الصفحة الرئيسية («اليوم»)', blkOrd.map((b, i) => `<div class="cz-row"><i class="ni">${b[1]}</i>${sw(`data-blk="${b[0]}"`, !P.blocks.includes(b[0]), esc(b[2]))}<span class="spacer"></span>${arrows('blk', b[0], i === 0, i === blkOrd.length - 1)}</div>`).join(''), 'أظهر ما تحتاجه ورتّبه بالأسهم.')}
+        ${window.QG ? QG.card() : ''}
         ${D('read', '📖 القراءة والخط', `
           <div class="cz-fld"><button class="btn primary" data-comfort="1" style="width:100%">👓 قراءة مريحة (خط أكبر وتباعد أوسع) بلمسة</button></div>
           <div class="cz-fld"><label>الوضع الليلي</label><select id="czAutoDark"><option value="0" ${localStorage.getItem('auto-dark') === '1' ? '' : 'selected'}>يدوي (من الإعدادات)</option><option value="1" ${localStorage.getItem('auto-dark') === '1' ? 'selected' : ''}>تلقائي: ليلاً من ٦ مساءً إلى ٥ فجراً</option></select></div>
@@ -159,6 +160,7 @@
     el.addEventListener('toggle', e => { const d = e.target; if (d.dataset && d.dataset.k) { d.open ? OPEN.add(d.dataset.k) : OPEN.delete(d.dataset.k); } }, true);
     el.addEventListener('change', async e => {
       const t = e.target, ds = t.dataset || {};
+      if (window.QG && QG.handle(e, redraw)) return;
       if (ds.sec) { const k = ds.sec; P.secs = t.checked ? P.secs.filter(x => x !== k) : [...new Set([...P.secs, k])]; save(); return redraw(); }
       if (ds.lk) { const h = ds.lk; P.hidden = t.checked ? P.hidden.filter(x => x !== h) : [...new Set([...P.hidden, h])]; save(); return redraw(); }
       if (ds.blk) { const k = ds.blk; P.blocks = t.checked ? P.blocks.filter(x => x !== k) : [...new Set([...P.blocks, k])]; save(); return; }
@@ -173,6 +175,7 @@
     });
     el.addEventListener('input', e => { const t = e.target, k = (t.dataset || {}).rd; if (k && t.type === 'range') { P.read[k] = +t.value; style(); const o = { qsize: 'czQs', qlh: 'czQl', tlh: 'czTl' }[k]; if (o) el.querySelector('#' + o).textContent = AD(t.value); } });
     el.addEventListener('click', async e => {
+      if (e.target.closest('[data-qgm]') && window.QG && QG.handle(e, redraw)) return;
       const b = e.target.closest('button'); if (!b) return; const ds = b.dataset;
       if (ds.comfort) { P.read.qsize = 125; P.read.qlh = 125; P.read.tlh = 125; save(); style(); (async () => { await DB.setting('fontSize', 19); APP.applyLook({ fontSize: 19, dark: document.body.classList.contains('dark'), theme: document.body.dataset.theme }); APP.toast('فُعّلت القراءة المريحة'); redraw(); })(); return; }
       if (ds.mv) { const [kind, k, d] = ds.mv.split(':'), dd = +d;
@@ -185,7 +188,7 @@
       if (ds.prof) { const p = PROFILES[ds.prof].set(), keep = x => x.filter(has); P = norm(Object.assign({}, P, { secs: p.secs, hidden: p.hidden, blocks: p.blocks, tabs: p.tabs ? keep(p.tabs) : null, launch: p.launch, secOrder: null, blockOrder: null })); save(); APP.toast('✔ طُبّق «' + PROFILES[ds.prof].n.replace(/^\S+\s/, '') + '»'); return redraw(); }
       const a = ds.act; if (!a) return;
       if (a === 'tabsdef') { P.tabs = null; save(); return redraw(); }
-      if (a === 'reset') { if (!confirm('استرجاع كل إعدادات التخصيص إلى الافتراضي؟')) return; P = DEF(); save(); if (window.NOTIFY) NOTIFY.rescheduleAll(); APP.toast('✔ عاد كل شيء كما كان'); return redraw(); }
+      if (a === 'reset') { if (!confirm('استرجاع كل إعدادات التخصيص إلى الافتراضي؟')) return; if (window.QG) QG.reset(); P = DEF(); save(); if (window.NOTIFY) NOTIFY.rescheduleAll(); APP.toast('✔ عاد كل شيء كما كان'); return redraw(); }
       if (a === 'copy') { try { await navigator.clipboard.writeText(enc()); APP.toast('✔ نُسخ الرمز، الصقه في جوال آخر'); } catch (er) { el.querySelector('#czCode').value = enc(); APP.toast('انسخ الرمز من الخانة'); } return; }
       if (a === 'dl') { const u = URL.createObjectURL(new Blob([JSON.stringify({ app: 'zad-cz', v: 1, cz: P }, null, 1)], { type: 'application/json' })), l = document.createElement('a'); l.href = u; l.download = 'zad-takhsees.json'; document.body.appendChild(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(u), 3000); return; }
       const doImport = text => { try { P = dec(text); save(); if (window.NOTIFY) NOTIFY.rescheduleAll(); APP.toast('✔ استُوردت الإعدادات'); redraw(); } catch (er) { APP.toast('تعذّر الاستيراد: ' + (er.message || 'رمز غير صالح')); } };
