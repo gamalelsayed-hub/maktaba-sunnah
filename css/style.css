@@ -1970,3 +1970,30 @@ small { font-size: 12px; }
 .global-search .pl-mic.on { background: #dc2626; color: #fff; animation: plPulse 1.1s infinite; }
 @keyframes plPulse { 50% { box-shadow: 0 0 0 7px rgba(220,38,38,.22); } }
 @media (prefers-reduced-motion: reduce) { .pl-mic.on { animation: none; } }
+
+/* ===== مكتبتي: الرفوف ===== */
+.sh-tools { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: 10px 0 4px; }
+.sh-tools input[type=search] { flex: 1; min-width: 180px; }
+.sh-chk { display: inline-flex; gap: 6px; align-items: center; min-height: 44px; }
+.sh-h { margin: 18px 0 6px; font-size: 19px; } .sh-h small { color: var(--muted); font-weight: 400; font-size: 13px; }
+.sh-case { background: linear-gradient(90deg, #4a2f1b, #6b4528 6%, #5a3920 50%, #6b4528 94%, #4a2f1b); border-radius: 10px; padding: 14px 12px 0; box-shadow: inset 0 6px 16px rgba(0,0,0,.45), 0 2px 8px rgba(0,0,0,.18); border: 2px solid #3a2414; }
+.sh-row { display: flex; gap: 8px; align-items: flex-end; min-height: 152px; padding: 0 2px; }
+.sh-plank { height: 15px; margin: 0 -12px 12px; background: linear-gradient(180deg, #a7783f, #7b5229 55%, #4d3019); box-shadow: 0 5px 8px rgba(0,0,0,.4); border-top: 1px solid #c79a5d; }
+.sh-book { position: relative; width: 92px; height: 138px; flex: none; display: flex; flex-direction: column; justify-content: space-between; align-items: center; text-align: center; padding: 10px 6px 8px; border-radius: 3px 6px 6px 3px; color: #fbeec6; text-decoration: none; overflow: hidden;
+  background: linear-gradient(90deg, rgba(0,0,0,.35) 0, rgba(255,255,255,.1) 7%, rgba(0,0,0,.08) 12%, transparent 40%, rgba(0,0,0,.25) 100%), hsl(var(--bh) var(--bs) var(--bl)); box-shadow: 2px 3px 6px rgba(0,0,0,.5), inset 0 0 0 1.5px rgba(232,197,102,.45); transition: transform .15s; }
+.sh-book:active, .sh-book:hover { transform: translateY(-6px); }
+.sh-ttl { font-size: 13px; font-weight: 700; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; text-shadow: 0 1px 3px rgba(0,0,0,.6); }
+.sh-orn { width: 34px; height: 8px; border-top: 1.5px solid #e8c566; border-bottom: 1.5px solid #e8c566; opacity: .8; flex: none; }
+.sh-aut { font-size: 10.5px; opacity: .85; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.sh-book.off { filter: grayscale(.85) brightness(.7); }
+.sh-dl { position: absolute; bottom: 0; right: 0; left: 0; background: rgba(0,0,0,.7); font-size: 10.5px; padding: 3px 0; }
+
+/* ===== تهيئة زادك / رفيق زادك / زاد اليوم ===== */
+.zd-circle { position: fixed; inset-inline-start: 12px; bottom: 150px; z-index: 40; width: 48px; height: 48px; border-radius: 50%; border: 2px solid var(--gold-btn, #8f6a16); background: var(--card, #fff); font-size: 22px; box-shadow: 0 2px 8px rgba(0,0,0,.3); }
+.zd-circle i { position: absolute; top: -4px; inset-inline-end: -4px; background: #b3261e; color: #fff; font: 700 12px/18px sans-serif; min-width: 18px; border-radius: 9px; }
+.zd-modal { position: fixed; inset: 0; background: rgba(0,0,0,.5); z-index: 300; display: flex; align-items: flex-end; justify-content: center; }
+.zd-box { background: var(--card, #fff); width: 100%; max-width: 520px; border-radius: 16px 16px 0 0; padding: 16px; max-height: 85vh; overflow: auto; }
+.zd-it { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid rgba(0,0,0,.08); flex-wrap: wrap; } .zd-it b { flex: 1; min-width: 120px; } .zd-it.ok b { opacity: .6; }
+.zd-tip { display: flex; gap: 10px; align-items: center; background: #fff8e1; border: 1px solid #e8c566; border-radius: 12px; padding: 10px 12px; margin: 8px 0; color: #4a3b10; }
+.zd-tip > div { flex: 1; font-size: 14px; }
+.zd-today { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; } .zd-today div { flex: 1; min-width: 160px; }
