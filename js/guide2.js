@@ -19,6 +19,7 @@
     if (LS('setup-off', false) || document.getElementById('zdSetup')) return;
     const list = await items(), left = list.filter(i => !i.d && !LS('setup-skip', []).includes(i.k));
     if (!left.length) { if (!LS('setup-done', false) && list.every(i => i.d)) { SS('setup-done', true); } return; }
+    const DESC = { loc: 'حدّد موقعك لتظهر مواقيت الصلاة الصحيحة', adh: 'فعّل تنبيه الأذان في وقته', wird: 'اختر وردك القرآني اليومي', cz: 'خصّص الخط والاختصارات وشكل الرئيسية', lib: 'حمّل الكتب التي تحتاجها لمكتبتك', hide: 'إخفاء هذه الدائرة' };
     const SH = { loc: ['📍', 'موقع'], adh: ['🔔', 'أذان'], wird: ['☀️', 'ورد'], cz: ['🎛️', 'تخصيص'], lib: ['📚', 'كتب'] };
     const b = document.createElement('button'); b.id = 'zdSetup'; b.className = 'zd-circle'; b.setAttribute('aria-label', 'تهيئة زادك: ' + left.length + ' خطوات متبقية'); b.setAttribute('aria-expanded', 'false');
     b.innerHTML = `<span class="zd-ic">🧭</span><i>${left.length}</i>`;
@@ -28,14 +29,18 @@
       if (wrap.classList.contains('open')) { close(); return; }
       const r = b.getBoundingClientRect(), right = r.left + r.width / 2 > innerWidth / 2, R = 150, n = list.length + 1;
       wrap.innerHTML = '';
-      const mk = (ic, lb, ok, fn, i) => {
+      const mk = (ic, lb, ok, fn, i, key) => {
         const a = (90 + (90 / (n - 1)) * i) * Math.PI / 180, dx = (right ? -1 : 1) * (-Math.cos(a)) * R, dy = -Math.sin(a) * R;
         const e = document.createElement('a'); e.className = 'zd-sat' + (ok ? ' ok' : ''); e.style.setProperty('--dx', dx + 'px');
         e.style.setProperty('--dy', dy + 'px'); e.style.transitionDelay = (i * 40) + 'ms';
-        e.innerHTML = `<span>${ic}</span><small>${lb}</small>${ok ? '<em>✓</em>' : ''}`; fn(e); wrap.appendChild(e);
+        e.innerHTML = `<span>${ic}</span><small>${lb}</small>${ok ? '<em>✓</em>' : ''}`; fn(e);
+        const say = () => { const bub = wrap.querySelector('.zd-bub'); if (bub) { bub.textContent = (ok ? '✓ تم: ' : '') + (DESC[key] || ''); bub.classList.add('on'); } };
+        e.addEventListener('mouseenter', say); e.addEventListener('focus', say); e.addEventListener('touchstart', say, { passive: true });
+        wrap.appendChild(e);
       };
-      list.forEach((it, i) => mk(SH[it.k][0], SH[it.k][1], it.d, e => { e.href = it.h; e.title = it.t; e.onclick = () => close(); }, i));
-      mk('✕', 'إخفاء', false, e => { e.href = 'javascript:void 0'; e.onclick = ev => { ev.preventDefault(); SS('setup-off', true); wrap.remove(); b.remove(); }; }, list.length);
+      const bub = document.createElement('div'); bub.className = 'zd-bub on'; bub.textContent = 'المس أي دائرة لتعرف المقصود منها، واضغطها لتضبطها'; bub.style.left = (innerWidth / 2 - (r.left + r.width / 2)) + 'px'; wrap.appendChild(bub);
+      list.forEach((it, i) => mk(SH[it.k][0], SH[it.k][1], it.d, e => { e.href = it.h; e.title = it.t; e.onclick = () => close(); }, i, it.k));
+      mk('✕', 'إخفاء', false, e => { e.href = 'javascript:void 0'; e.onclick = ev => { ev.preventDefault(); SS('setup-off', true); wrap.remove(); b.remove(); }; }, list.length, 'hide');
       wrap.style.cssText = `left:${r.left + r.width / 2}px;top:${r.top + r.height / 2}px`;
       requestAnimationFrame(() => { wrap.classList.add('open'); b.classList.add('open'); b.setAttribute('aria-expanded', 'true'); });
     };

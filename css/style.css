@@ -2008,3 +2008,6 @@ small { font-size: 12px; }
 .zd-tip > div { flex: 1; font-size: 14px; }
 .zd-today { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; } .zd-today div { flex: 1; min-width: 160px; }
 .zd-now { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; } .zd-now b { width: 100%; }
+
+.zd-bub { position: absolute; left: 50%; bottom: 190px; transform: translateX(-50%); width: max-content; max-width: 78vw; background: #0f3f33; color: #fff; padding: 8px 14px; border-radius: 12px; font-size: 14px; line-height: 1.5; text-align: center; box-shadow: 0 4px 14px rgba(0,0,0,.35); opacity: 0; transition: opacity .2s; pointer-events: none; }
+.zd-fan.open .zd-bub.on { opacity: 1; }
