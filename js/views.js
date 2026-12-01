@@ -58,13 +58,13 @@
           ${ayah ? `<button class="btn sm" id="heroPlay">🔊 استمع للآية</button><a class="btn sm" href="#/item/${ayah.id}">📖 تفسيرها</a>` : ''}
           <a class="btn sm gold" href="#/wird">☀️ وردي اليوم</a></div>
       </section>
+      <div data-blk="shelf"><a class="zd-shelfcard" href="#/shelf"><span class="zd-spines"><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="zd-sh-t"><b>🗃️ مكتبتي</b><small>${AR.toArabicDigits(bs.filter(b => b.count && !b.sample).length)} كتاباً على رفوفها · اضغط لتفتح كتبك</small></span><span class="zd-sh-go">افتح ›</span></a></div>
       ${contCard}
       ${sampleOnly ? `<div class="warn">المكتبة الآن فيها <b>عينة تجريبية</b> فقط. لاستيراد الكتب كاملة اذهب إلى <a href="#/library">المكتبة وتحميل الكتب</a>.</div>` : ''}
       <div data-blk="tasks">${tasksCard}</div>
       <div class="grid" data-blk="times" style="margin-bottom:6px">${prTile}${dkTile}</div>
       <div data-blk="dash">${dash}</div>
       <a class="btn" href="#/start" style="margin:6px 0 14px">↩ شاشة البداية: كل أقسام الأسرة</a>
-      <div data-blk="shelf"><a class="zd-shelfcard" href="#/shelf"><span class="zd-spines"><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="zd-sh-t"><b>🗃️ مكتبتي</b><small>${AR.toArabicDigits(bs.filter(b => b.count && !b.sample).length)} كتاباً على رفوفها · اضغط لتفتح كتبك</small></span><span class="zd-sh-go">افتح ›</span></a></div>
       <div data-blk="quick"><h2>ابدأ من هنا</h2>
       <div class="qgroups">
         <details class="qg" data-g="ib"><summary>🕌 عبادتك اليوم</summary><div class="quick">${Q('#/prayer', '🕌', 'c1', 'المواقيت')}${Q('#/adhkar', '📿', 'c2', 'الأذكار')}${Q('#/wird', '☀️', 'c2', 'وردي اليومي')}${Q('#/adhkar/tasbih', '🧮', 'c3', 'المسبحة')}</div></details>
