@@ -11,6 +11,20 @@ service cloud.firestore {
     function keysOf(fid) { return get(/databases/$(database)/documents/families/$(fid)/secret/keys).data; }
     function famAfter(fid) { return getAfter(/databases/$(database)/documents/families/$(fid)).data; }
 
+    // ملاحظات القرّاء على النصوص: إنشاء فقط (بحقول وأطوال محدودة)، ولا قراءة ولا تعديل ولا حذف إلا من لوحة Firebase
+    match /notes/{nid} {
+      allow read, update, delete: if false;
+      allow create: if request.auth != null
+        && request.resource.data.keys().hasOnly(['item', 'book', 'title', 'kind', 'text', 'quote', 't'])
+        && request.resource.data.text is string && request.resource.data.text.size() >= 3 && request.resource.data.text.size() <= 800
+        && request.resource.data.item is string && request.resource.data.item.size() <= 200
+        && request.resource.data.book is string && request.resource.data.book.size() <= 100
+        && request.resource.data.title is string && request.resource.data.title.size() <= 200
+        && request.resource.data.kind is string && request.resource.data.kind.size() <= 60
+        && request.resource.data.quote is string && request.resource.data.quote.size() <= 200
+        && request.resource.data.t is string && request.resource.data.t.size() <= 40;
+    }
+
     match /families/{fid} {
       allow read: if isMember(fid);
       allow create: if request.auth != null

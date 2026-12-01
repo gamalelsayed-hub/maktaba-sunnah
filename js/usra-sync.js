@@ -267,5 +267,5 @@
   }
   function deviceName() { const u = navigator.userAgent; const m = u.match(/\(([^;)]+);[^;)]*;?\s*([^;)]*)\)/); return ((/Android/.test(u) ? '📱 ' : /iPhone|iPad/.test(u) ? '🍎 ' : '💻 ') + ((m && (m[2] || m[1])) || 'جهاز')).slice(0, 40); }
 
-  window.USYNC = { stampNow: () => stamp(), majlisBlocked: () => lastMajlisErr, linked, role, myMid, link, changed, sync, create, join, setMe, devices, kick, setRole, leave, destroy, code: () => linked() ? code(link().fid) : '', status: () => ({ lastSync, lastErr, busy }), canWrite };
+  window.USYNC = { token, FS, stampNow: () => stamp(), majlisBlocked: () => lastMajlisErr, linked, role, myMid, link, changed, sync, create, join, setMe, devices, kick, setRole, leave, destroy, code: () => linked() ? code(link().fid) : '', status: () => ({ lastSync, lastErr, busy }), canWrite };
 })();
