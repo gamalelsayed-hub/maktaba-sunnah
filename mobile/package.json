@@ -1,17 +1,17 @@
 {
   "name": "maktaba-sunnah-mobile",
-  "version": "1.62.36",
+  "version": "1.62.37",
   "private": true,
   "description": "تطبيق أندرويد لمكتبة القرآن والسنة (Capacitor)",
   "license": "MIT",
   "dependencies": {
-    "@capacitor/android": "latest",
-    "@capacitor/app": "latest",
-    "@capacitor/cli": "latest",
-    "@capacitor/core": "latest",
-    "@capacitor-community/speech-recognition": "latest",
-    "@capacitor-community/text-to-speech": "latest",
-    "@capacitor/local-notifications": "latest",
-    "@capacitor/haptics": "latest"
+    "@capacitor/android": "^8.0.0",
+    "@capacitor/app": "^8.0.0",
+    "@capacitor/cli": "^8.0.0",
+    "@capacitor/core": "^8.0.0",
+    "@capacitor-community/speech-recognition": "^7.0.1",
+    "@capacitor-community/text-to-speech": "^8.0.2",
+    "@capacitor/local-notifications": "^8.0.0",
+    "@capacitor/haptics": "^8.0.0"
   }
 }
