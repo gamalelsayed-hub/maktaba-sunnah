@@ -145,7 +145,7 @@
           <div class="muted" style="font-size:12.5px">حجم الخط العام ومظهر التطبيق (الألوان والوضع الليلي) من «الإعدادات».</div>`)}
         ${D('btns', '🔘 أزرار السورة والمصحف', `<h4 style="margin:6px 0">صف أزرار صفحة السورة</h4>${QB.map(b => `<div class="cz-row">${sw(`data-qb="${b[0]}"`, !P.qb.includes(b[0]), esc(b[1]))}</div>`).join('')}<h4 style="margin:10px 0 6px">أزرار المصحف بالصفحات</h4>${MB.map(b => `<div class="cz-row">${sw(`data-mb="${b[0]}"`, !P.mb.includes(b[0]), esc(b[1]))}</div>`).join('')}`, 'أخفِ الأزرار التي لا تستعملها لتصفو الشاشة.')}
         ${D('notif', '🔔 الإشعارات', NOTIF.map(n => `<div class="cz-row"><i class="ni">${n[1]}</i>${sw(`data-nt="${n[0]}"`, !P.mute.includes(n[0]), esc(n[2]))}<span class="spacer"></span><a class="btn sm" href="${n[3]}">ضبط الوقت</a></div>`).join('') + '<div class="muted" style="font-size:12.5px;margin-top:6px">أذان الصلاة وتنبيهاتها من صفحة «مواقيت الصلاة». هنا تتحكم في بقية الأنواع، وأوقاتها تُضبط من صفحة كل نوع.</div>', 'أوقف أي نوع لا تريد تنبيهاته دون أن تحذف إعداداته.')}
-        ${D('widget', '📲 الأذان والودجت والإشعارات (أندرويد)', `<div id="plPinBox" class="cz-fld"></div><div class="cz-row">${sw('data-wd="screen"', P.widget.screen !== false, '🕌 شاشة الأذان (صور مساجد ونص الأذان) عند دخول الوقت')}</div><div class="cz-row">${sw('data-wd="flip"', P.widget.flip !== false, '📵 إيقاف الأذان بقلب الجوال على وجهه')}</div><div class="cz-row">${sw('data-wd="notif"', P.widget.notif, '🔔 عرض الصلاة القادمة في الإشعارات (أعلى الشاشة) مع عدّ تنازلي')}</div><div class="cz-row">${sw('data-wd="times"', P.widget.times, 'عرض مواقيت الصلاة الخمس')}</div><div class="cz-row">${sw('data-wd="buttons"', P.widget.buttons, 'عرض أزرار الأذكار والمسبحة')}</div><div class="muted" style="font-size:12.5px">الصلاة القادمة والعدّ التنازلي يبقيان دائماً. يُطبَّق التغيير على الودجت خلال لحظات إن كان مضافاً لشاشة جوالك.</div>`)}
+        ${D('widget', '📲 الأذان والودجت والإشعارات (أندرويد)', `<div id="plPinBox" class="cz-fld"></div>${window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform() ? '<div class="cz-fld"><button class="btn" id="adDiagBtn">🔎 فحص الأذان على جوالي</button><div id="adDiagOut" style="margin-top:8px"></div></div>' : ''}<div class="cz-row">${sw('data-wd="screen"', P.widget.screen !== false, '🕌 شاشة الأذان (صور مساجد ونص الأذان) عند دخول الوقت')}</div><div class="cz-row">${sw('data-wd="flip"', P.widget.flip !== false, '📵 إيقاف الأذان بقلب الجوال على وجهه')}</div><div class="cz-row">${sw('data-wd="notif"', P.widget.notif, '🔔 عرض الصلاة القادمة في الإشعارات (أعلى الشاشة) مع عدّ تنازلي')}</div><div class="cz-row">${sw('data-wd="times"', P.widget.times, 'عرض مواقيت الصلاة الخمس')}</div><div class="cz-row">${sw('data-wd="buttons"', P.widget.buttons, 'عرض أزرار الأذكار والمسبحة')}</div><div class="muted" style="font-size:12.5px">الصلاة القادمة والعدّ التنازلي يبقيان دائماً. يُطبَّق التغيير على الودجت خلال لحظات إن كان مضافاً لشاشة جوالك.</div>`)}
         ${D('backup', '💾 نسخ احتياطي لتخصيصك', `<div class="cz-row" style="flex-wrap:wrap"><button class="btn" data-act="copy">📋 نسخ رمز التخصيص</button><button class="btn" data-act="dl">⬇️ حفظ كملف</button></div>
           <textarea id="czCode" rows="3" placeholder="الصق هنا رمز تخصيص من جوال آخر…" style="width:100%;margin-top:8px"></textarea>
           <div class="cz-row" style="flex-wrap:wrap"><button class="btn primary" data-act="imp">استيراد الرمز</button><button class="btn" data-act="impf">📂 استيراد من ملف</button></div>
@@ -157,6 +157,21 @@
     draw();
     const mv = (arr, def, k, d) => { const a = arr ? arr.slice() : def.slice(); def.forEach(x => { if (!a.includes(x)) a.push(x); }); const i = a.indexOf(k), j = i + d; if (i < 0 || j < 0 || j >= a.length) return arr; [a[i], a[j]] = [a[j], a[i]]; return a; };
     const pin = h => { const t = (P.tabs && P.tabs.length ? P.tabs : DEFTABS).slice(); const i = t.indexOf(h); if (i >= 0) t.splice(i, 1); else { if (t.length >= 4) return APP.toast('الشريط يتّسع لـ٤ اختصارات، أزل واحداً أولاً'); t.push(h); } P.tabs = t; save(); redraw(); };
+    el.addEventListener('click', async e => {
+      const b = e.target.closest && e.target.closest('#adDiagBtn,[data-adfix]'); if (!b) return;
+      const AD = window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.Adhan; if (!AD || !AD.diagnose) return APP.toast('يعمل داخل تطبيق أندرويد فقط');
+      if (b.dataset.adfix) { try { await AD.openSetting({ kind: b.dataset.adfix }); } catch (x) { } return; }
+      const out = el.querySelector('#adDiagOut'); if (!out) return;
+      let d; try { d = await AD.diagnose(); } catch (x) { out.innerHTML = '<div class="muted">تعذّر الفحص</div>'; return; }
+      const row = (ok, txt, kind, fixTxt) => `<div class="cz-row" style="gap:8px;align-items:center"><span>${ok ? '✅' : '❌'}</span><span style="flex:1">${txt}</span>${ok ? '' : `<button class="btn sm" data-adfix="${kind}">${fixTxt}</button>`}</div>`;
+      const mk = String(d.maker || '').toLowerCase(), hw = /huawei|honor/.test(mk);
+      out.innerHTML = `<div class="muted" style="font-size:12.5px;margin-bottom:4px">${esc(d.maker)} ${esc(d.model)} — API ${d.sdk}</div>`
+        + row(d.notif, 'إشعارات التطبيق', 'notif', 'تفعيل')
+        + row(d.fullscreen, 'فتح شاشة الأذان فوق القفل', 'fullscreen', 'السماح')
+        + row(d.exact, 'المنبّه الدقيق (يوقظ الأذان في وقته)', 'alarm', 'السماح')
+        + row(d.battery, 'استثناء التطبيق من توفير البطارية', 'battery', 'استثناء')
+        + (d.oem ? `<div class="cz-row" style="gap:8px;align-items:center"><span>⚠️</span><span style="flex:1">${hw ? 'في هواتف هونر/هواوي: افتح «تشغيل التطبيقات» وأوقف الإدارة التلقائية للتطبيق ثم فعّل: التشغيل التلقائي، والتشغيل الثانوي، والعمل في الخلفية.' : 'في هذا الجوال فعّل للتطبيق: التشغيل التلقائي والعمل في الخلفية، والظهور على شاشة القفل.'}</span><button class="btn sm" data-adfix="oem">فتح</button></div>` : '');
+    });
     el.addEventListener('toggle', e => { const d = e.target; if (d.dataset && d.dataset.k) { d.open ? OPEN.add(d.dataset.k) : OPEN.delete(d.dataset.k); } }, true);
     el.addEventListener('change', async e => {
       const t = e.target, ds = t.dataset || {};

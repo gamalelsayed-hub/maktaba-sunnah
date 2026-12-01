@@ -10,13 +10,18 @@ import android.content.pm.ServiceInfo;
 import android.content.res.AssetFileDescriptor;
 import android.media.AudioAttributes;
 import android.media.MediaPlayer;
+import android.content.Context;
+import android.hardware.Sensor;
+import android.hardware.SensorEvent;
+import android.hardware.SensorEventListener;
+import android.hardware.SensorManager;
 import android.os.Build;
 import android.os.IBinder;
 import android.os.PowerManager;
 import androidx.core.app.NotificationCompat;
 
 /** يشغّل الأذان كاملاً على صوت «المنبّه» (يُسمع حتى والجوال صامت) مع زر إيقاف في الإشعار */
-public class AdhanService extends Service {
+public class AdhanService extends Service implements SensorEventListener {
     static final String STOP = "org.waqf.maktabasunnah.ADHAN_STOP";
     static final String CH = "adhan_live";
     static final int NID = 7001;
@@ -31,6 +36,32 @@ public class AdhanService extends Service {
         return "0|0|done";
     }
     private String title = "", body = "";
+    private SensorManager sm;
+    private boolean wasUp = false;
+    private long downSince = 0;
+
+    /** قلب الجوال على وجهه يوقف الأذان حتى لو لم تظهر شاشة الأذان (بعض الأجهزة تمنعها في الخلفية) */
+    private void startFlip() {
+        stopFlip();
+        if (!getSharedPreferences("adhan", MODE_PRIVATE).getBoolean("flip", true)) return;
+        try {
+            sm = (SensorManager) getSystemService(Context.SENSOR_SERVICE);
+            Sensor a = sm.getDefaultSensor(Sensor.TYPE_ACCELEROMETER);
+            wasUp = false; downSince = 0;
+            if (a != null) sm.registerListener(this, a, SensorManager.SENSOR_DELAY_NORMAL);
+        } catch (Exception ignored) { }
+    }
+    private void stopFlip() { try { if (sm != null) sm.unregisterListener(this); } catch (Exception ignored) { } sm = null; }
+    @Override public void onSensorChanged(SensorEvent e) {
+        float z = e.values[2];
+        if (z > 3f) { wasUp = true; downSince = 0; return; }
+        if (z < -7.5f && wasUp) {
+            long now = System.currentTimeMillis();
+            if (downSince == 0) downSince = now;
+            else if (now - downSince > 500) { finish(false); }
+        } else if (z > -5f) downSince = 0;
+    }
+    @Override public void onAccuracyChanged(Sensor s, int a) { }
 
     @Override public IBinder onBind(Intent i) { return null; }
 
@@ -64,6 +95,7 @@ public class AdhanService extends Service {
             .setContentIntent(screen ? ap : openApp()).setDeleteIntent(sp)
             .setFullScreenIntent(screen ? ap : null, screen)
             .addAction(0, "⏹ إيقاف الأذان", sp)
+            .addAction(0, screen ? "🕌 شاشة الأذان" : "📱 فتح التطبيق", screen ? ap : openApp())
             .setOngoing(true).setSilent(true)
             .setPriority(NotificationCompat.PRIORITY_MAX)
             .setCategory(NotificationCompat.CATEGORY_ALARM)
@@ -73,6 +105,7 @@ public class AdhanService extends Service {
         if (screen && intent != null && intent.getBooleanExtra("direct", false)) { try { startActivity(act); } catch (Exception ignored) { } }
 
         release();
+        startFlip();
         try {
             // الصوت المختار: من الإعدادات (أو من طلب التجربة)، وملفات المستخدم تُحفظ داخل التطبيق
             String voice = intent != null && intent.getStringExtra("voice") != null ? intent.getStringExtra("voice")
@@ -121,6 +154,7 @@ public class AdhanService extends Service {
     }
 
     private void release() {
+        stopFlip();
         ended = true; cur = null;
         if (mp != null) { try { mp.stop(); } catch (Exception ignored) { } mp.release(); mp = null; }
     }
