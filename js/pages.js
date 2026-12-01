@@ -206,9 +206,10 @@
     ctl.querySelector('#mpAuto').onclick = () => { AUTO.on = !AUTO.on; if (!AUTO.on) stopAuto(); startAuto(); };
     autoUi();
     if (AUTO.on) setTimeout(startAuto, 400);
-    $('#mpSurah').onchange = async e => { location.hash = '#/mushaf/' + (await pageOf(+e.target.value, 1)); };
-    $('#mpJuz').onchange = async e => { if (e.target.value === '') return; const [s, a] = juzStarts[+e.target.value]; location.hash = '#/mushaf/' + (await pageOf(s, a)); };
-    $('#mpGo').onchange = e => { const v = Math.min(N_PAGES, Math.max(1, +e.target.value || 1)); location.hash = '#/mushaf/' + v; };
+    $('#mpSurah').onchange = async e => { location.replace('#/mushaf/' + (await pageOf(+e.target.value, 1))); };
+    $('#mpJuz').onchange = async e => { if (e.target.value === '') return; const [s, a] = juzStarts[+e.target.value]; location.replace('#/mushaf/' + (await pageOf(s, a))); };
+    [$('#mpA0'), $('#mpA1')].forEach(a => { if (a) a.onclick = e => { e.preventDefault(); location.replace(a.getAttribute('href')); }; }); // تنقّل الصفحات لا يُراكم سجلّاً: الرجوع يخرج من المصحف
+    $('#mpGo').onchange = e => { const v = Math.min(N_PAGES, Math.max(1, +e.target.value || 1)); location.replace('#/mushaf/' + v); };
     // آيات الصفحة بالترتيب
     $('#mpPlay').onclick = async () => window.QA && QA.play(ayatOf(await loadPage(curPage)).map(k => k.split(':').map(Number)));
     // تمييز آية
@@ -233,7 +234,7 @@
     wrap.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
     wrap.addEventListener('touchend', e => {
       if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null;
-      if (!cont && Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) location.hash = '#/mushaf/' + Math.min(N_PAGES, Math.max(1, page + (dx > 0 ? 1 : -1)));
+      if (!cont && Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) location.replace('#/mushaf/' + Math.min(N_PAGES, Math.max(1, page + (dx > 0 ? 1 : -1))));
     }, { passive: true });
     // تحميل الصفحة التالية مسبقاً
     if (page < N_PAGES) loadPage(page + 1).catch(() => { });
@@ -241,8 +242,8 @@
 
   document.addEventListener('keydown', e => {
     const m = /^#\/mushaf\/(\d+)/.exec(location.hash); if (!m || /INPUT|SELECT|TEXTAREA/.test((e.target || {}).tagName || '')) return;
-    if (e.key === 'ArrowLeft') location.hash = '#/mushaf/' + Math.min(N_PAGES, +m[1] + 1);
-    if (e.key === 'ArrowRight') location.hash = '#/mushaf/' + Math.max(1, +m[1] - 1);
+    if (e.key === 'ArrowLeft') location.replace('#/mushaf/' + Math.min(N_PAGES, +m[1] + 1));
+    if (e.key === 'ArrowRight') location.replace('#/mushaf/' + Math.max(1, +m[1] - 1));
   });
   window.MUSHAF = { pageOf, loadPage };
 })();
