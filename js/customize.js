@@ -168,6 +168,7 @@
       out.innerHTML = `<div class="muted" style="font-size:12.5px;margin-bottom:4px">${esc(d.maker)} ${esc(d.model)} — API ${d.sdk}</div>`
         + row(d.notif, 'إشعارات التطبيق', 'notif', 'تفعيل')
         + row(d.fullscreen, 'فتح شاشة الأذان فوق القفل', 'fullscreen', 'السماح')
+        + row(d.overlay !== false, 'ظهور شاشة الأذان مباشرة فوق أي تطبيق (العرض فوق التطبيقات)', 'overlay', 'السماح')
         + row(d.exact, 'المنبّه الدقيق (يوقظ الأذان في وقته)', 'alarm', 'السماح')
         + row(d.battery, 'استثناء التطبيق من توفير البطارية', 'battery', 'استثناء')
         + (d.oem ? `<div class="cz-row" style="gap:8px;align-items:center"><span>⚠️</span><span style="flex:1">${hw ? 'في هواتف هونر/هواوي: افتح «تشغيل التطبيقات» وأوقف الإدارة التلقائية للتطبيق ثم فعّل: التشغيل التلقائي، والتشغيل الثانوي، والعمل في الخلفية.' : 'في هذا الجوال فعّل للتطبيق: التشغيل التلقائي والعمل في الخلفية، والظهور على شاشة القفل.'}</span><button class="btn sm" data-adfix="oem">فتح</button></div>` : '');

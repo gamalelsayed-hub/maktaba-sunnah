@@ -102,7 +102,9 @@ public class AdhanService extends Service implements SensorEventListener {
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC).build();
         if (Build.VERSION.SDK_INT >= 29) startForeground(NID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);
         else startForeground(NID, n);
-        if (screen && intent != null && intent.getBooleanExtra("direct", false)) { try { startActivity(act); } catch (Exception ignored) { } }
+        boolean ov = false;
+        try { ov = Build.VERSION.SDK_INT < 23 || android.provider.Settings.canDrawOverlays(this); } catch (Exception ignored) { }
+        if (screen && ((intent != null && intent.getBooleanExtra("direct", false)) || ov)) { try { startActivity(act); } catch (Exception ignored) { } }
 
         release();
         startFlip();

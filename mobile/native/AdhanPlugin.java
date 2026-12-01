@@ -55,6 +55,9 @@ public class AdhanPlugin extends Plugin {
         try { if (Build.VERSION.SDK_INT >= 34) fs = ((android.app.NotificationManager) ctx.getSystemService(Context.NOTIFICATION_SERVICE)).canUseFullScreenIntent(); } catch (Exception ignored) { }
         r.put("fullscreen", fs);
         r.put("exact", AdhanScheduler.canExact(ctx));
+        boolean ov = true;
+        try { if (Build.VERSION.SDK_INT >= 23) ov = Settings.canDrawOverlays(ctx); } catch (Exception ignored) { }
+        r.put("overlay", ov);
         boolean bat = false;
         try { bat = ((PowerManager) ctx.getSystemService(Context.POWER_SERVICE)).isIgnoringBatteryOptimizations(ctx.getPackageName()); } catch (Exception ignored) { }
         r.put("battery", bat);
@@ -73,6 +76,7 @@ public class AdhanPlugin extends Plugin {
             if ("notif".equals(k)) i = new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, pk);
             else if ("fullscreen".equals(k) && Build.VERSION.SDK_INT >= 34) i = new Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT, Uri.parse("package:" + pk));
             else if ("alarm".equals(k) && Build.VERSION.SDK_INT >= 31) i = new Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:" + pk));
+            else if ("overlay".equals(k) && Build.VERSION.SDK_INT >= 23) i = new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + pk));
             else if ("battery".equals(k)) i = new Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS);
             else if ("oem".equals(k)) {
                 String[][] cs = { { "com.huawei.systemmanager", "com.huawei.systemmanager.startupmgr.ui.StartupNormalAppListActivity" }, { "com.hihonor.systemmanager", "com.hihonor.systemmanager.startupmgr.ui.StartupNormalAppListActivity" }, { "com.huawei.systemmanager", "com.huawei.systemmanager.optimize.process.ProtectActivity" }, { "com.miui.securitycenter", "com.miui.permcenter.autostart.AutoStartManagementActivity" }, { "com.coloros.safecenter", "com.coloros.safecenter.permission.startup.StartupAppListActivity" }, { "com.vivo.permissionmanager", "com.vivo.permissionmanager.activity.BgStartUpManagerActivity" } };
