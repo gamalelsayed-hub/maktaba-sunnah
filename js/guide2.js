@@ -46,6 +46,20 @@
     };
     document.addEventListener('click', e => { if (!e.target.closest('#zdSetup,#zdFan')) close(); });
     document.body.appendChild(wrap); document.body.appendChild(b);
+    /* سحب الدائرة إلى أي مكان (فلا تحجب نصاً)، ويُحفظ موضعها */
+    const place = (x, y) => { const W = innerWidth - 62, H = innerHeight - 62; b.style.insetInlineStart = 'auto'; b.style.left = Math.max(4, Math.min(W - 4, x)) + 'px'; b.style.top = Math.max(60, Math.min(H - 4, y)) + 'px'; b.style.bottom = 'auto'; };
+    try { const sp = JSON.parse(localStorage.getItem('zd-pos') || 'null'); if (sp) place(sp.x * innerWidth, sp.y * innerHeight); } catch (e) { }
+    let dr = null, moved = false;
+    b.addEventListener('pointerdown', e => { const r = b.getBoundingClientRect(); dr = { dx: e.clientX - r.left, dy: e.clientY - r.top, x0: e.clientX, y0: e.clientY }; moved = false; try { b.setPointerCapture(e.pointerId); } catch (x) { } });
+    b.addEventListener('pointermove', e => {
+      if (!dr) return;
+      if (!moved && Math.hypot(e.clientX - dr.x0, e.clientY - dr.y0) < 10) return;
+      if (!moved) { moved = true; close(); }
+      place(e.clientX - dr.dx, e.clientY - dr.dy); e.preventDefault();
+    });
+    const endDrag = () => { if (dr && moved) { const r = b.getBoundingClientRect(); try { localStorage.setItem('zd-pos', JSON.stringify({ x: r.left / innerWidth, y: r.top / innerHeight })); } catch (e) { } b.dataset.drag = Date.now(); } dr = null; };
+    b.addEventListener('pointerup', endDrag); b.addEventListener('pointercancel', endDrag);
+    b.addEventListener('click', e => { if (Date.now() - (+b.dataset.drag || 0) < 400) { e.stopImmediatePropagation(); e.preventDefault(); } }, true);
   }
 
   const TIPS = {

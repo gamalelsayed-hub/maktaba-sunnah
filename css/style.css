@@ -2048,3 +2048,7 @@ small { font-size: 12px; }
 .zd-st-a { display: flex; flex-direction: column; gap: 4px; flex: none; }
 
 .zd-circle.allok { width: 48px; height: 48px; font-size: 22px; opacity: .85; }
+/* زر ✕ ثابت على أشرطة التشغيل */
+.qa-bar { position: fixed; }
+.qa-close { position: absolute; top: -14px; inset-inline-start: -6px; width: 32px; height: 32px; border-radius: 50%; border: 2px solid #fff; background: #c62828; color: #fff; font-size: 16px; line-height: 1; cursor: pointer; z-index: 2; box-shadow: 0 2px 8px rgba(0,0,0,.3); padding: 0; }
+.zd-circle { touch-action: none; }

@@ -60,13 +60,16 @@
       constructor() { this.lang = 'ar-SA'; this.continuous = true; this.interimResults = true; this.onresult = null; this.onerror = null; this.onend = null; this._last = ''; this._subs = []; this._on = false; }
       _emit(text, isFinal) { if (!this.onresult) return; const r = [{ transcript: text }]; r.isFinal = isFinal; this.onresult({ resultIndex: 0, results: [r] }); }
       async start() {
+        this._cancel = false;
         try {
           const av = await SRP.available(); if (!av.available) throw { error: 'not-available' };
           const perm = await SRP.requestPermissions(); if (perm && perm.speechRecognition && perm.speechRecognition !== 'granted') throw { error: 'not-allowed' };
           this._on = true; this._last = '';
           this._subs.push(await SRP.addListener('partialResults', d => { const t = (d.matches && d.matches[0]) || ''; if (t) { this._last = t; this._emit(t, false); } }));
           this._subs.push(await SRP.addListener('listeningState', d => { if (d.status === 'stopped') this._finish(); }));
+          if (this._cancel) { this._finish(); return; }
           await SRP.start({ language: this.lang, maxResults: 1, partialResults: true, popup: false });
+          if (this._cancel) { try { await SRP.stop(); } catch (e) { } this._finish(); }
         } catch (e) { this._on = false; this.onerror && this.onerror({ error: e.error || 'network' }); this.onend && this.onend(); }
       }
       _finish() {
@@ -75,7 +78,7 @@
         this._subs.forEach(s => s.remove && s.remove()); this._subs = [];
         this.onend && this.onend();
       }
-      async stop() { try { await SRP.stop(); } catch (e) { } this._finish(); }
+      async stop() { this._cancel = true; try { await SRP.stop(); } catch (e) { } this._finish(); }
     }
     window.SpeechRecognition = NativeSR;
   }
