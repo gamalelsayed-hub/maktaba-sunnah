@@ -9,15 +9,20 @@
     { k: 'sira', t: '🕌 السيرة والتاريخ والتراجم', types: ['sira', 'sirabook', 'tarikhbook', 'sahaba'], hue: [345, 5] },
     { k: 'adab', t: '🌿 الدعوة والأدب', types: ['dawahbook', 'adabbook', 'diwan'], hue: [265, 285] },
     { k: 'aqeeda', t: '☪️ العقيدة والتوحيد', types: [], hue: [190, 205], kw: ['عقيد', 'توحيد', 'ايمان', 'الاسماء والصفات', 'الواسطية', 'الطحاوي', 'العقائد', 'الملل والنحل', 'الفرق'] },
-    { k: 'usul', t: '🧩 أصول الفقه', types: [], hue: [250, 262], kw: ['اصول الفقه', 'الاصول', 'الورقات', 'المستصفى', 'الموافقات', 'الرسالة', 'روضة الناظر', 'مقاصد'] },
+    { k: 'usul', t: '🧩 أصول الفقه', types: [], hue: [250, 262], kw: ['اصول الفقه', 'الاصول', 'الورقات', 'المستصفى', 'الموافقات', 'روضة الناظر', 'مقاصد'] },
     { k: 'lugha', t: '✒️ اللغة والنحو والبلاغة', types: [], hue: [95, 110], kw: ['نحو', 'صرف', 'لغة', 'اللغه', 'بلاغ', 'معجم', 'قاموس', 'لسان العرب', 'الاجرومية', 'الفية', 'اعراب', 'عروض', 'قواعد الاملاء'] },
     { k: 'tazkiya', t: '🤲 التزكية والرقائق والآداب', types: [], hue: [320, 335], kw: ['رقائق', 'الزهد', 'تزكية', 'مدارج السالكين', 'الاذكار', 'الادعية', 'رياض الصالحين', 'احياء علوم', 'صيد الخاطر', 'الفوائد', 'الوابل', 'الرقاق', 'التوبة', 'الصبر'] },
     { k: 'other', t: '📚 متفرقات', types: ['other'], hue: [40, 48] }
   ];
   const norm = x => (window.AR && AR.normalize ? AR.normalize(x || '') : String(x || ''));
   /* تصنيف الكتب غير المصنَّفة بالنوع بحسب عنوانها */
+  /* العلم (ilm) في الفهرس يسبق النوع ثم كلمات العنوان؛ فلا تتسرّب كتب النحو والأصول والمصطلح إلى «متفرقات» */
+  const ILM = { nahw: 'lugha', sarf: 'lugha', irab: 'lugha', balagha: 'lugha', arud: 'lugha', lugha: 'lugha', usul: 'usul', mustalah: 'hadith', ulumquran: 'quran', aqida: 'aqeeda', madhhab: 'fiqh', tazkiya: 'tazkiya', tibb: 'hadith' };
+  const MF = {}; (window.PACK_MANIFEST || []).forEach(m => { MF[m.id] = m; });
   const shelfOf = b => {
-    const t = b.type || 'other', f = SHELVES.find(s => s.types.includes(t) && s.k !== 'other');
+    const ilm = b.ilm || (MF[b.id] || {}).ilm;
+    if (ilm && ILM[ilm]) return ILM[ilm];
+    const t = b.type || (MF[b.id] || {}).type || 'other', f = SHELVES.find(s => s.types.includes(t) && s.k !== 'other');
     if (f) return f.k;
     const n = norm(b.title);
     for (const s of SHELVES) if (s.kw && s.kw.some(w => n.includes(norm(w)))) return s.k;
@@ -41,12 +46,12 @@
       let html = '', total = 0;
       SHELVES.forEach(sh => {
         const secHit = nq && norm(sh.t).includes(nq);
-        let list = all.filter(b => shelfOf(b) === sh.k);
+        let list = all.filter(b => shelfOf(b) === sh.k); const tot = list.length, got = list.filter(b => b.count && !b.sample).length;
         if (only) list = list.filter(b => b.count && !b.sample);
         if (nq && !secHit) list = list.filter(b => N((b.title || '') + ' ' + (b.author || '')).includes(nq));
         list.sort((x, y) => (y.count ? 1 : 0) - (x.count ? 1 : 0) || String(x.title).localeCompare(String(y.title), 'ar'));
         if (!list.length) return; total += list.length;
-        html += `<section class="sh-sec"><h2 class="sh-h">${sh.t} <small>${list.length}</small></h2><div class="sh-case">`;
+        html += `<section class="sh-sec"><h2 class="sh-h">${sh.t} <small>${only ? got + ' من ' + tot : list.length}</small></h2><div class="sh-case">`;
         for (let i = 0; i < list.length; i += n) html += `<div class="sh-row">${list.slice(i, i + n).map(b => cover(b, sh, b.count && !b.sample)).join('')}</div><div class="sh-plank"></div>`;
         html += '</div></section>';
       });
