@@ -64,16 +64,16 @@
         try {
           const av = await SRP.available(); if (!av.available) throw { error: 'not-available' };
           const perm = await SRP.requestPermissions(); if (perm && perm.speechRecognition && perm.speechRecognition !== 'granted') throw { error: 'not-allowed' };
-          this._on = true; this._last = '';
-          this._subs.push(await SRP.addListener('partialResults', d => { const t = (d.matches && d.matches[0]) || ''; if (t) { this._last = t; this._emit(t, false); } }));
-          this._subs.push(await SRP.addListener('listeningState', d => { if (d.status === 'stopped') this._finish(); }));
+          this._on = true; this._last = ''; this._stopping = false; clearTimeout(this._tm);
+          this._subs.push(await SRP.addListener('partialResults', d => { const t = (d.matches && d.matches[0]) || ''; if (t) { this._last = t; this._emit(t, false); if (this._stopping) { clearTimeout(this._tm); this._tm = setTimeout(() => this._finish(), 500); } } }));
+          this._subs.push(await SRP.addListener('listeningState', d => { if (d.status === 'stopped') { /* النتيجة النهائية قد تصل بعد إشعار التوقف بلحظات: ننتظرها بدل الإعلان عن «لم أسمع» */ this._stopping = true; clearTimeout(this._tm); this._tm = setTimeout(() => this._finish(), this._last ? 500 : 1800); } }));
           if (this._cancel) { this._finish(); return; }
-          await SRP.start({ language: this.lang, maxResults: 1, partialResults: true, popup: false });
+          const sr = await SRP.start({ language: this.lang, maxResults: 3, partialResults: true, popup: false }); const m0 = sr && sr.matches && sr.matches[0]; if (m0) { this._last = m0; this._emit(m0, false); }
           if (this._cancel) { try { await SRP.stop(); } catch (e) { } this._finish(); }
         } catch (e) { this._on = false; this.onerror && this.onerror({ error: e.error || 'network' }); this.onend && this.onend(); }
       }
       _finish() {
-        if (!this._on) return; this._on = false;
+        if (!this._on) return; this._on = false; clearTimeout(this._tm);
         if (this._last) this._emit(this._last, true);
         this._subs.forEach(s => s.remove && s.remove()); this._subs = [];
         this.onend && this.onend();

@@ -106,12 +106,12 @@
     form.dataset.vs = 1;
     const mic = document.createElement('button'); mic.type = 'button'; mic.className = 'pl-mic'; mic.setAttribute('aria-label', 'بحث صوتي'); mic.title = 'بحث صوتي'; mic.textContent = '🎤';
     form.appendChild(mic); form.classList.add('has-mic');
-    let rec = null, on = false, got = '';
+    let rec = null, on = false, got = '', failed = false;
     const clean = t => t.replace(/^\s*(ابحث عن|ابحث لي عن|دور على|دوّر على|افتح|أريد|اريد)\s+/, '').replace(/[.،؟?!]+$/g, '').trim();
     const stop = () => { on = false; mic.classList.remove('on'); mic.textContent = '🎤'; q.placeholder = q.dataset.ph || q.placeholder; };
     function go() {
       const t = clean(got); stop();
-      if (!t) { if (window.APP) APP.toast('لم أسمع شيئاً، حاول مرة أخرى'); return; }
+      if (!t) { if (failed) { failed = false; return; } if (window.APP) APP.toast('لم أسمع شيئاً. قرّب الجوال من فمك وتحدّث بعد ظهور «تحدّث الآن» ثم اضغط ⏹ عند الانتهاء', 4500); return; }
       q.value = t;
       try { const r = JSON.parse(ls('recent-q') || '[]').filter(x => x !== t); r.unshift(t); ls('recent-q', JSON.stringify(r.slice(0, 8))); } catch (e) { }
       location.hash = '#/search?q=' + encodeURIComponent(t);
@@ -119,13 +119,13 @@
     mic.addEventListener('click', () => {
       if (on) { const r0 = rec, t0 = clean(got); rec = null; try { r0 && (r0.onend = null, r0.onresult = null, r0.stop()); } catch (e) { } stop(); if (t0) { got = t0; go(); } return; } /* ضغطة الإيقاف تُنهي فوراً حتى لو لم يردّ المحرّك */
       try {
-        rec = new SR(); rec.lang = 'ar-SA'; rec.continuous = false; rec.interimResults = true; got = '';
+        rec = new SR(); rec.lang = 'ar-SA'; rec.continuous = false; rec.interimResults = true; got = ''; failed = false;
         rec.onresult = e => { let t = ''; for (let i = 0; i < e.results.length; i++) t += e.results[i][0].transcript; got = t; q.value = t; if (e.results[e.results.length - 1].isFinal) { try { rec.stop(); } catch (x) { } } };
-        rec.onerror = e => { const err = e && e.error; if (err === 'not-allowed' || err === 'service-not-allowed') { stop(); got = ''; if (window.APP) APP.toast('اسمح للتطبيق باستخدام الميكروفون من إعدادات الجوال'); } else if (err === 'no-speech') { got = ''; } else if (err && err !== 'aborted') { if (window.APP) APP.toast('تعذّر البحث الصوتي الآن. جرّب الكتابة'); } };
+        rec.onerror = e => { const err = e && e.error; if (err && err !== 'no-speech' && err !== 'aborted') failed = true; if (err === 'not-allowed' || err === 'service-not-allowed') { stop(); got = ''; if (window.APP) APP.toast('اسمح للتطبيق باستخدام الميكروفون من إعدادات الجوال'); } else if (err === 'no-speech') { got = ''; } else if (err && err !== 'aborted') { if (window.APP) APP.toast('تعذّر البحث الصوتي الآن. جرّب الكتابة'); } };
         rec.onend = () => { if (on) go(); };
         q.dataset.ph = q.placeholder; q.placeholder = '🎤 تحدّث الآن…'; q.value = '';
         on = true; mic.classList.add('on'); mic.textContent = '⏹';
-        rec.start(); const me = rec; setTimeout(() => { if (on && rec === me) { try { me.onend = null; me.stop(); } catch (e) { } stop(); } }, 15000); // مهلة أمان
+        const me = rec; setTimeout(() => { if (!(on && rec === me)) return; try { me.start(); } catch (e) { stop(); } }, 250); setTimeout(() => { if (on && rec === me) { try { me.onend = null; me.stop(); } catch (e) { } if (clean(got)) go(); else stop(); } }, 20000); // مهلة أمان
       } catch (e) { stop(); if (window.APP) APP.toast('البحث الصوتي غير متاح هنا'); }
     });
   }
