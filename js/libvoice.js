@@ -119,7 +119,9 @@
     if (!recs.length) { APP.toast('لا توجد تسجيلات جديدة لم تُصدَّر ✔'); return false; }
     APP.toast('جارٍ تجهيز الملف…', 2500);
     const z = await buildZip(recs);
-    const nm = 'voice-' + label + '-' + today() + '-' + new Date().toTimeString().slice(0, 5).replace(':', '') + '.zip';
+    // اسم واضح: ماذا + كم ملفاً + متى (مثل: تسجيلاتي_المصحف_الجديد_٣٠ملفاً_2026-12-05_22-36.zip)
+    const what = label === 'new' ? 'الجديد' : label === 'full' ? 'النسخة_الكاملة' : (((srcOf(label) || {}).title || (APP.bookTitle ? APP.bookTitle(label) : '') || String(label)).replace(/[^\u0600-\u06FF\w ]+/g, ' ').trim().replace(/\s+/g, '_').slice(0, 30) || 'كتاب');
+    const nm = 'تسجيلاتي_' + what + '_' + AD(recs.length).replace(/[^٠-٩]/g, '') + 'ملف_' + today() + '_' + new Date().toTimeString().slice(0, 5).replace(':', '-') + '.zip';
     await APP.download(nm, new Blob([z], { type: 'application/zip' }), 'application/zip');
     const at = Date.now(); for (const r of recs) if (!r.exp) { r.exp = at; await VS.put(r); }
     await DB.setting('libvoiceSince', 0); await DB.setting('libvoiceLastExport', at);
@@ -300,13 +302,14 @@
         <div class="lv-ctl">
           <button class="btn" data-prev ${i ? '' : 'disabled'}>⏮ السابق</button>
           <button class="btn primary lv-rec" data-rec>🎙️ ${done ? 'أعد التسجيل' : 'سجّل'}</button>
-          ${done ? '<button class="btn" data-play>▶ استمع</button>' : ''}
+          ${done ? '<button class="btn" data-play>▶ استمع</button><button class="btn" data-stopp>⏹ إيقاف</button><button class="btn" data-del style="color:#c62828">🗑 احذف</button>' : ''}
           <button class="btn" data-next>${done ? '✔ التالي' : '⏭ تخطَّ'}</button>
         </div>
         <div class="row lv-ext" style="gap:6px;flex-wrap:wrap;justify-content:center;margin-top:8px">
           <button class="btn sm" data-att>📎 إرفاق ملف لهذا النص</button>
           <button class="btn sm" data-attm>📎📎 ملفات متتابعة من هنا</button>
           <button class="btn sm" data-mic>🎤 الميكروفون</button>
+          <button class="btn sm" data-list>📋 سجلّاتي (${AD(items.filter(x => have.has(x.id)).length)})</button>
         </div><div id="lvInline" class="lv-inline"></div>`;
       el.querySelector('[data-expnew]').onclick = async e => { e.currentTarget.disabled = true; try { await exportNew(); } finally { e.currentTarget && (e.currentTarget.disabled = false); } };
       const sp = el.querySelector('[data-split]'); if (sp) sp.onclick = () => { stopPlay(); if (window.LVSPLIT) LVSPLIT.open(el, bookId, () => focus(el, bookId)); };
@@ -331,6 +334,52 @@
       el.querySelector('[data-prev]').onclick = () => { if (i > 0) { i--; stopPlay(); show(); } };
       el.querySelector('[data-next]').onclick = () => { i++; stopPlay(); show(); window.scrollTo(0, 0); };
       const pb = el.querySelector('[data-play]'); if (pb) pb.onclick = () => play(it, title, { noBar: true });
+      const sb = el.querySelector('[data-stopp]'); if (sb) sb.onclick = () => { stopPlay(); const b = document.getElementById('lvInline'); if (b) b.innerHTML = ''; };
+      const db = el.querySelector('[data-del]'); if (db) db.onclick = async () => { if (!confirm('حذف تسجيل هذا النص؟')) return; stopPlay(); await VS.del(it.id); have.delete(it.id); APP.toast('حُذف التسجيل'); show(); };
+      // قائمة كل ما سجّلته: استماع وحذف وإعادة تسجيل لأي نص، وحذف الكل للبدء من جديد
+      el.querySelector('[data-list]').onclick = () => {
+        let ap = null, playing = null, shown = 0, flt = 0; const PG = 60;
+        const recd = () => items.map((x, k) => [x, k]).filter(([x]) => have.has(x.id) && (!flt || x.surah === flt));
+        const label = x => x.type === 'ayah' || /^quran:/.test(String(x.id)) ? 'سورة ' + AR.SURAHS[x.surah - 1] + ' — ' + AD(x.ayah) : (APP.titleOf ? APP.titleOf(x) : (x.title || x.id));
+        const stopA = () => { if (ap) { try { ap.pause(); } catch (e) { } if (ap._u) URL.revokeObjectURL(ap._u); ap = null; } playing = null; };
+        APP.modal(`<div class="row"><h2 style="margin:0">📋 تسجيلاتي</h2><span class="spacer"></span><button class="icon-btn" id="lX" style="color:var(--muted)">✕</button></div>
+          ${isQB ? `<label class="muted" style="font-size:13px">السورة <select id="lF"><option value="0">كل السور</option>${AR.SURAHS.map((n, k) => `<option value="${k + 1}">${AD(k + 1)}. ${esc(n)}</option>`).join('')}</select></label>` : ''}
+          <div id="lT" class="muted" style="margin:6px 0"></div><div id="lR"></div>
+          <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn" id="lMore">عرض المزيد</button><button class="btn" id="lAll" style="color:#c62828">🗑 حذف كل هذه التسجيلات والبدء من جديد</button></div>`, box => {
+          const $ = q => box.querySelector(q);
+          const drawRows = more => {
+            const L = recd(); if (!more) { shown = 0; $('#lR').innerHTML = ''; }
+            $('#lT').textContent = L.length ? 'عدد ما سُجّل: ' + AD(L.length) : 'لا توجد تسجيلات هنا.';
+            const part = L.slice(shown, shown + PG); shown += part.length;
+            $('#lR').insertAdjacentHTML('beforeend', part.map(([x, k]) => `<div class="row lv-lr" data-k="${k}" style="gap:6px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)"><span style="flex:1">${esc(label(x))}</span><button class="btn sm" data-p>▶</button><button class="btn sm" data-r title="أعد التسجيل">🎙️</button><button class="btn sm" data-d style="color:#c62828" title="احذف">🗑</button></div>`).join(''));
+            $('#lMore').style.display = shown < L.length ? '' : 'none'; $('#lAll').style.display = L.length ? '' : 'none';
+          };
+          drawRows(false);
+          $('#lMore').onclick = () => drawRows(true);
+          const f = $('#lF'); if (f) f.onchange = () => { flt = +f.value; stopA(); drawRows(false); };
+          $('#lR').onclick = async e => {
+            const row = e.target.closest('.lv-lr'); if (!row) return; const k = +row.dataset.k, x = items[k];
+            if (e.target.closest('[data-p]')) {
+              const btn = e.target.closest('[data-p]');
+              if (playing === x.id) { stopA(); btn.textContent = '▶'; return; }
+              stopA(); stopPlay(); box.querySelectorAll('[data-p]').forEach(b => b.textContent = '▶');
+              const r = await VS.get(x.id).catch(() => null); if (!r || !r.blob) { APP.toast('لا يوجد تسجيل'); return; }
+              ap = new Audio(); ap._u = URL.createObjectURL(r.blob); ap.src = ap._u; playing = x.id; btn.textContent = '⏹';
+              ap.onended = () => { btn.textContent = '▶'; stopA(); }; ap.play().catch(() => { btn.textContent = '▶'; });
+            } else if (e.target.closest('[data-d]')) {
+              if (!confirm('حذف تسجيل: ' + label(x) + '؟')) return; stopA(); await VS.del(x.id); have.delete(x.id); row.remove(); drawRows(false);
+            } else if (e.target.closest('[data-r]')) { stopA(); APP.closeModal(); i = k; stopPlay(); show(); window.scrollTo(0, 0); }
+          };
+          $('#lAll').onclick = async () => {
+            const L = recd(); if (!L.length) return;
+            if (!confirm('سيُحذف ' + AD(L.length) + ' تسجيلاً ' + (flt ? 'من هذه السورة' : 'من هذا النطاق') + ' نهائياً من الجهاز (صدّرها أولاً إن أردت نسخة). متابعة؟')) return;
+            stopA(); for (const [x] of L) { await VS.del(x.id); have.delete(x.id); }
+            APP.toast('حُذفت ' + AD(L.length) + ' تسجيلاً'); drawRows(false);
+          };
+          $('#lX').onclick = () => { stopA(); APP.closeModal(); show(); };
+          const watch = setInterval(() => { if (!document.body.contains(box)) { clearInterval(watch); stopA(); } }, 800);
+        });
+      };
       // إرفاق ملف صوتي سُجّل بتطبيق آخر: يُحسب في المتابعة والهدف اليومي كأنه سُجّل هنا
       const attach = async (files, start) => {
         let n = 0, big = 0;
@@ -345,7 +394,7 @@
         APP.toast('✔ أُرفق ' + AD(n) + ' تسجيلاً' + (big ? ' — تنبيه: بعض الملفات كبيرة (WAV)؛ صيغة M4A أصغر بكثير' : ''), 6000);
         return n;
       };
-      el.querySelector('[data-att]').onclick = async () => { const fs = await pickAudio(false); if (!fs.length) return; stopPlay(); await attach(fs, i); await show(); play(it, title, { noBar: true }); };
+      el.querySelector('[data-att]').onclick = async () => { const fs = await pickAudio(false); if (!fs.length) return; stopPlay(); await attach(fs, i); await show(); };
       el.querySelector('[data-attm]').onclick = async () => {
         const fs = (await pickAudio(true)).sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
         if (!fs.length) return;
@@ -377,7 +426,7 @@
           await VS.put({ id: it.id, bookId, blob, type: blob.type, sec, at: Date.now() });
           have.add(it.id); await addSeconds(sec);
           if (isNew) { const n = ((await DB.setting('libvoiceSince')) || 0) + 1; await DB.setting('libvoiceSince', n); if (n % REMIND_EVERY === 0) APP.toast('سجّلت ' + AD(n) + ' نصاً لم تُصدَّر — ارجع للقائمة واضغط «صدّر الجديد»', 6000); }
-          await show(); play(it, title, { noBar: true });
+          await show();
         } catch (x) {
           rb.textContent = '🎙️ سجّل'; rb.classList.remove('rec-on');
           APP.toast('تعذر الوصول إلى الميكروفون — اسمح للتطبيق باستعماله', 4000);

@@ -20,30 +20,31 @@
   // لكل قارئ أكثر من مصدر: يُجرَّب الأول، فإن تعذر انتقل البرنامج للتالي وتذكّره
   const EA = f => ({ k: 'ea', f }), IN = (e, b) => ({ k: 'in', e, b });
   const RECITERS = [
-    { id: 'husary', n: 'محمود خليل الحصري', d: 'مرتّل — أنسب تلاوة للحفظ', era: 'old', src: [EA('Husary_64kbps'), IN('ar.husary', 64), IN('ar.husary', 128)] },
-    { id: 'husary-muallim', n: 'الحصري (المصحف المعلّم)', d: 'بطيء بتكرار — للتعليم والتلقين', era: 'old', src: [EA('Husary_Muallim_128kbps')] },
-    { id: 'minshawi', n: 'محمد صديق المنشاوي', d: 'مرتّل', era: 'old', src: [EA('Minshawy_Murattal_128kbps'), IN('ar.minshawi', 128)] },
-    { id: 'minshawi-mj', n: 'المنشاوي', d: 'مجوّد', era: 'old', src: [IN('ar.minshawimujawwad', 64), EA('Minshawy_Mujawwad_192kbps')] },
-    { id: 'abdulbasit', n: 'عبد الباسط عبد الصمد', d: 'مرتّل', era: 'old', src: [EA('Abdul_Basit_Murattal_64kbps'), IN('ar.abdulbasitmurattal', 64), IN('ar.abdulbasit', 192)] },
-    { id: 'abdulbasit-mj', n: 'عبد الباسط عبد الصمد', d: 'مجوّد', era: 'old', src: [EA('Abdul_Basit_Mujawwad_128kbps'), IN('ar.abdulbasitmujawwad', 192)] },
+    { id: 'husary', n: 'الحصري مرتل', d: 'مرتّل — أنسب تلاوة للحفظ', era: 'old', src: [EA('Husary_64kbps'), IN('ar.husary', 64), IN('ar.husary', 128)] },
+    { id: 'husary-muallim', n: 'الحصري المعلّم', d: 'بطيء بتكرار — للتعليم والتلقين', era: 'old', src: [EA('Husary_Muallim_128kbps')] },
+    { id: 'minshawi', n: 'المنشاوي مرتل', d: 'مرتّل', era: 'old', src: [EA('Minshawy_Murattal_128kbps'), IN('ar.minshawi', 128)] },
+    { id: 'minshawi-mj', n: 'المنشاوي مجود', d: 'مجوّد', era: 'old', src: [IN('ar.minshawimujawwad', 64), EA('Minshawy_Mujawwad_192kbps')] },
+    { id: 'abdulbasit', n: 'عبد الباسط مرتل', d: 'مرتّل', era: 'old', src: [EA('Abdul_Basit_Murattal_64kbps'), IN('ar.abdulbasitmurattal', 64), IN('ar.abdulbasit', 192)] },
+    { id: 'abdulbasit-mj', n: 'عبد الباسط مجود', d: 'مجوّد', era: 'old', src: [EA('Abdul_Basit_Mujawwad_128kbps'), IN('ar.abdulbasitmujawwad', 192)] },
     { id: 'mustafa-ismail', n: 'مصطفى إسماعيل', d: 'مرتّل', era: 'old', src: [EA('Mustafa_Ismail_48kbps')] },
-    { id: 'tablawi', n: 'محمد محمود الطبلاوي', d: 'مرتّل', era: 'old', src: [EA('Mohammad_al_Tablaway_128kbps')] },
-    { id: 'alafasy', n: 'مشاري راشد العفاسي', d: 'مرتّل', era: 'new', src: [IN('ar.alafasy', 64), EA('Alafasy_64kbps'), EA('Alafasy_128kbps')] },
-    { id: 'sudais', n: 'عبد الرحمن السديس', d: 'إمام الحرم المكي', era: 'new', src: [IN('ar.abdurrahmaansudais', 64), EA('Abdurrahmaan_As-Sudais_192kbps'), IN('ar.sudais', 192)] },
-    { id: 'shuraim', n: 'سعود الشريم', d: 'إمام الحرم المكي', era: 'new', src: [IN('ar.saoodshuraym', 64), EA('Saood_ash-Shuraym_128kbps'), IN('ar.shuraim', 128)] },
-    { id: 'maher', n: 'ماهر المعيقلي', d: 'إمام الحرم المكي', era: 'new', src: [IN('ar.mahermuaiqly', 64), EA('MaherAlMuaiqly128kbps')] },
-    { id: 'dosari', n: 'ياسر الدوسري', d: 'إمام الحرم المكي', era: 'new', src: [EA('Yasser_Ad-Dussary_128kbps')] },
-    { id: 'hudhaify', n: 'علي الحذيفي', d: 'إمام الحرم النبوي', era: 'new', src: [IN('ar.hudhaify', 64), EA('Hudhaify_64kbps')] },
+    { id: 'banna', n: 'البنا مرتل', d: 'مرتّل', era: 'old', src: [EA('mahmoud_ali_al_banna_32kbps')] },
+    { id: 'tablawi', n: 'الطبلاوي', d: 'مرتّل', era: 'old', src: [EA('Mohammad_al_Tablaway_128kbps')] },
+    { id: 'sudais', n: 'السديس', d: 'إمام الحرم المكي', era: 'new', src: [IN('ar.abdurrahmaansudais', 64), EA('Abdurrahmaan_As-Sudais_192kbps'), IN('ar.sudais', 192)] },
+    { id: 'shuraim', n: 'الشريم', d: 'إمام الحرم المكي', era: 'new', src: [IN('ar.saoodshuraym', 64), EA('Saood_ash-Shuraym_128kbps'), IN('ar.shuraim', 128)] },
+    { id: 'maher', n: 'المعيقلي', d: 'إمام الحرم المكي', era: 'new', src: [IN('ar.mahermuaiqly', 64), EA('MaherAlMuaiqly128kbps')] },
+    { id: 'dosari', n: 'الدوسري', d: 'إمام الحرم المكي', era: 'new', src: [EA('Yasser_Ad-Dussary_128kbps')] },
+    { id: 'hudhaify', n: 'الحذيفي', d: 'إمام الحرم النبوي', era: 'new', src: [IN('ar.hudhaify', 64), EA('Hudhaify_64kbps')] },
     { id: 'ayyoub', n: 'محمد أيوب', d: 'إمام الحرم النبوي سابقاً', era: 'new', src: [IN('ar.muhammadayyoub', 128), EA('Muhammad_Ayyoub_64kbps')] },
-    { id: 'shaatree', n: 'أبو بكر الشاطري', d: 'مرتّل', era: 'new', src: [EA('Abu_Bakr_Ash-Shaatree_128kbps'), IN('ar.shaatree', 64)] },
-    { id: 'rifai', n: 'هاني الرفاعي', d: 'مرتّل', era: 'new', src: [IN('ar.hanirifai', 64), EA('Hani_Rifai_192kbps')] },
-    { id: 'ghamdi', n: 'سعد الغامدي', d: 'مرتّل', era: 'new', src: [EA('Ghamadi_40kbps')] },
-    { id: 'ajamy', n: 'أحمد العجمي', d: 'مرتّل', era: 'new', src: [IN('ar.ahmedajamy', 64)] },
-    { id: 'qatami', n: 'ناصر القطامي', d: 'مرتّل', era: 'new', src: [EA('Nasser_Alqatami_128kbps')] },
+    { id: 'shaatree', n: 'الشاطري', d: 'مرتّل', era: 'new', src: [EA('Abu_Bakr_Ash-Shaatree_128kbps'), IN('ar.shaatree', 64)] },
+    { id: 'rifai', n: 'الرفاعي', d: 'مرتّل', era: 'new', src: [IN('ar.hanirifai', 64), EA('Hani_Rifai_192kbps')] },
+    { id: 'ghamdi', n: 'الغامدي', d: 'مرتّل', era: 'new', src: [EA('Ghamadi_40kbps')] },
+    { id: 'ajamy', n: 'العجمي', d: 'مرتّل', era: 'new', src: [IN('ar.ahmedajamy', 64)] },
+    { id: 'qatami', n: 'القطامي', d: 'مرتّل', era: 'new', src: [EA('Nasser_Alqatami_128kbps')] },
     // تلاوة صاحب التطبيق (مُجاز برواية حفص): آيةً آية من تسجيلاته على الجهاز، أو المرفوعة على الموقع بعد التصدير
     { id: 'myvoice', n: 'الشيخ جمال السيد', d: 'رواية حفص — آيةً آية', era: 'mine', mine: true, src: [] },
     // قرّاء تلاواتهم متاحة بالسورة كاملة (لا آية آية): للاستماع فقط، بلا تتبّع الآيات ولا تكرار الآية
     { id: 'islam-sobhi', n: 'إسلام صبحي', d: 'مرتّل — بالسورة كاملة', era: 'full', full: true, base: 'https://cdn.mp3quran.net/download/audio/islam-sobhi/r1/', miss: [37, 39, 40, 45, 65] },
+    { id: 'banna-mj', n: 'البنا مجود', d: 'مجوّد — بالسورة كاملة', era: 'full', full: true, base: 'https://cdn.mp3quran.net/audio/mahmoud-banna/r2/' },
     { id: 'sufi', n: 'عبد الرشيد صوفي', d: 'مرتّل — حفص عن عاصم — بالسورة كاملة', era: 'full', full: true, base: 'https://server16.mp3quran.net/soufi/Rewayat-Hafs-A-n-Assem/' },
     { id: 'mosaad', n: 'عبد الرحمن مسعد', d: 'سور مختارة — بالسورة كاملة', era: 'full', full: true, base: 'https://archive.org/download/010_20221110/', only: [10, 19, 23, 29, 32, 49, 73, 78, 87, 88, 100, 107] },
   ];
@@ -254,10 +255,10 @@
     if (pos) { pos.oninput = () => { const t = b.querySelector('.lp-time'), q = P.q[+pos.value] || []; if (t) t.textContent = q[2] ? 'البسملة' : 'سورة ' + AR.SURAHS[q[0] - 1] + ' ' + AR.toArabicDigits(q[1]); }; pos.onchange = () => jump(+pos.value); }
   }
 
-  const reciterSelect = (cur, attrs = '') => `<select ${attrs}>${[['old', 'القرّاء القدامى'], ['new', 'القرّاء المعاصرون'], ['full', 'بالسورة كاملة (استماع فقط)']].concat((APP.state && APP.state.reviewerUnlocked) || Object.keys(window.MY_QURAN || {}).length ? [['mine', 'الشيخ جمال السيد']] : []).map(([e, l]) => `<optgroup label="${l}">${RECITERS.filter(r => r.era === e).map(r => `<option value="${r.id}" ${r.id === cur ? 'selected' : ''}>${esc(r.n)} — ${esc(r.d)}</option>`).join('')}</optgroup>`).join('')}</select>`;
+  const reciterSelect = (cur, attrs = '') => (cur = rec(cur).id, `<select ${attrs}>${[['old', 'القرّاء القدامى'], ['new', 'القرّاء المعاصرون'], ['full', 'بالسورة كاملة (استماع فقط)']].concat((APP.state && APP.state.reviewerUnlocked) || Object.keys(window.MY_QURAN || {}).length ? [['mine', 'الشيخ جمال السيد']] : []).map(([e, l]) => `<optgroup label="${l}">${RECITERS.filter(r => r.era === e).map(r => `<option value="${r.id}" ${r.id === cur ? 'selected' : ''}>${esc(r.n)}</option>`).join('')}</optgroup>`).join('')}</select>`);
 
   // ===== شاشة الاستماع =====
-  const MB = { husary: 900, 'husary-muallim': 1900, alafasy: 680, minshawi: 900 };
+  const MB = { husary: 900, 'husary-muallim': 1900, minshawi: 900 };
   const sizeOf = r => rec(r).full ? '≈ ١ جيجا' : '≈ ' + AR.toArabicDigits(Math.round((MB[r] || 800) / 100) / 10) + ' جيجا';
   V.listen = async (el, _, p) => {
     const cur = (await DB.setting('reciter')) || 'husary';

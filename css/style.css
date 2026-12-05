@@ -2052,3 +2052,16 @@ small { font-size: 12px; }
 .qa-bar { position: fixed; }
 .qa-close { position: absolute; top: -14px; inset-inline-start: -6px; width: 32px; height: 32px; border-radius: 50%; border: 2px solid #fff; background: #c62828; color: #fff; font-size: 16px; line-height: 1; cursor: pointer; z-index: 2; box-shadow: 0 2px 8px rgba(0,0,0,.3); padding: 0; }
 .zd-circle { touch-action: none; }
+/* ⏬ التمرير التلقائي لكل القراءات */
+.as-box { position: fixed; inset-inline-end: 10px; bottom: calc(150px + var(--sab, 0px)); z-index: 37; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+.as-bar { display: flex; gap: 6px; }
+.as-main, .as-gear { width: 46px; height: 46px; border-radius: 50%; border: 1px solid var(--line); background: var(--panel); font-size: 20px; cursor: pointer; box-shadow: 0 3px 10px rgba(0,0,0,.2); }
+.as-main { background: var(--brand); color: #fff; border-color: var(--brand); }
+.as-gear { width: 36px; height: 36px; font-size: 15px; align-self: center; opacity: .85; }
+.as-panel { display: none; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; box-shadow: 0 6px 18px rgba(0,0,0,.25); width: 230px; }
+.as-box.open .as-panel { display: grid; gap: 8px; }
+.as-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+.as-pre { justify-content: center; }
+.as-rng { width: 100%; accent-color: var(--brand); }
+.as-chk { font-size: 13px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+@media print { .as-box { display: none !important; } }
