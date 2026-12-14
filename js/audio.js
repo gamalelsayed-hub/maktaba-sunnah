@@ -113,41 +113,99 @@
   const keyOf = i => P.q[i] ? P.r + '/' + P.q[i][0] + ':' + P.q[i][1] + '#' + i : '';
   const silent = x => (x.src || '').startsWith('data:');
   let tryIdx = 0, tryList = [];
-  async function srcFor(i) {
+  async function srcFor0(i) {
     const [s, a] = P.q[i];
     if (rec(P.r).mine) {
       const own = window.LIBVOICE && LIBVOICE.blob ? await LIBVOICE.blob('quran:' + s + ':' + a) : null;
-      if (own) return { url: URL.createObjectURL(own), blob: true, tries: [] };
+      if (own) return { url: URL.createObjectURL(own), blob: true, b: own, tries: [] };
       const f = (window.MY_QURAN || {})[pad3(s) + pad3(a)];
       if (f) return { url: 'audio/quran-voice/' + f, blob: false, tries: [] };
       if (!P.warned) { P.warned = 1; APP.toast((APP.state && APP.state.reviewerUnlocked ? 'بعض الآيات لم تُسجَّل بصوتك بعد' : 'بعض الآيات لم تُسجَّل بعد بصوت الشيخ جمال السيد') + ' — تُسمع بصوت الحصري', 4000); }
       const t = order('husary'); return { url: srcUrl(rec('husary').src[t[0]], s, a), blob: false, tries: [] };
     }
     const b = await getBlob(P.r, s, a);
-    if (b) return { url: URL.createObjectURL(b), blob: true, tries: [] };
+    if (b) return { url: URL.createObjectURL(b), blob: true, b, tries: [] };
     const t = order(P.r); return { url: srcUrl(rec(P.r).src[t[0]], s, a), blob: false, tries: t };
+  }
+
+  // ===== تشغيل متصل بلا فواصل: قصّ الصمت في نهاية كل آية =====
+  // بعض القرّاء تنتهي ملفات آياتهم بصمت أو وقفة، فيسمعها المستمع تقطيعاً. نقيس آخر لحظة فيها صوت ونبدأ الآية التالية عندها.
+  // قيمة silenceTail: الثانية التي يُنتقل عندها للتالية، أو 0 إن لم يكن في النهاية صمت يستحق القصّ.
+  function silenceTail(chs, sr, opt = {}) {
+    const thr = opt.thr || 0.012, pad = opt.pad || 0.12, min = opt.min || 0.2, win = Math.max(1, Math.round(sr * 0.01));
+    const n = chs.length ? chs[0].length : 0; if (!n) return 0;
+    const dur = n / sr; let last = -1;
+    for (let e = n; e > 0 && last < 0; e -= win) {
+      const b = Math.max(0, e - win);
+      for (const c of chs) { for (let k = b; k < e; k++) { const v = c[k]; if (v > thr || v < -thr) { last = e; break; } } if (last >= 0) break; }
+    }
+    if (last < 0) return 0;                       // ملف صامت كله: لا نقصّ شيئاً
+    const tail = Math.min(dur, last / sr + pad);
+    return dur - tail >= min ? tail : 0;
+  }
+  let actx; const tailCache = new Map();
+  async function tailOf(blob) {
+    if (!blob || blob.size > 3e6) return 0;        // الآيات الطويلة جداً لا تحتاج قصّاً
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      const buf = await actx.decodeAudioData(await blob.arrayBuffer());
+      return silenceTail(Array.from({ length: buf.numberOfChannels }, (_, c) => buf.getChannelData(c)), buf.sampleRate);
+    } catch (e) { return 0; }
+  }
+  // يجهّز مصدر الآية: في الوضع المتصل تُحمَّل الآية التالية ملفاً كاملاً ويُحسب صمت نهايتها
+  async function srcFor(i, pre) {
+    let src = await srcFor0(i);
+    if (!P.gapless) return src;
+    const [s, a] = P.q[i], k = P.r + '/' + s + ':' + a;
+    try {
+      if (!src.b && pre) { const b = await fetchBlob(src.url); src = { url: URL.createObjectURL(b), blob: true, b, tries: [] }; }
+      if (src.b) { if (!tailCache.has(k)) tailCache.set(k, await tailOf(src.b)); src.tail = tailCache.get(k); }
+    } catch (e) { }
+    return src;
   }
   function setSrc(k, src, i) {
     if (blobUrls[k]) { URL.revokeObjectURL(blobUrls[k]); blobUrls[k] = null; }
     if (src.blob) blobUrls[k] = src.url;
-    A[k].src = src.url; A[k]._key = keyOf(i); A[k]._tries = src.tries; A[k]._try = 0;
+    A[k].src = src.url; A[k]._key = keyOf(i); A[k]._tries = src.tries; A[k]._try = 0; A[k]._tail = src.tail || 0; A[k]._done = false;
   }
   async function preload() {
     const j = P.i + 1, k = 1 - cur;
     if (j >= P.q.length || A[k]._key === keyOf(j)) return;
-    const src = await srcFor(j);
+    const src = await srcFor(j, true);
     if (P.stopped || P.i + 1 !== j) { if (src.blob) URL.revokeObjectURL(src.url); return; }
     setSrc(k, src, j); try { A[k].load(); } catch (e) { }
   }
   async function loadCur() {
     const k = 1 - cur;
     if (A[k]._key === keyOf(P.i) && A[k].src) { A[cur].pause(); cur = k; }   // التالية جاهزة مسبقاً
-    else { const src = await srcFor(P.i); if (P.stopped) return; setSrc(cur, src, P.i); }
+    else {
+      const src = await srcFor(P.i); if (P.stopped) return; setSrc(cur, src, P.i);
+      // آية تُبثّ مباشرة (بلا تحميل مسبق): نحسب صمت نهايتها في الخلفية ثم نفعّله إن كانت لا تزال هي الجارية
+      if (P.gapless && !src.b && !silent(A[cur])) {
+        const k = cur, kk = A[k]._key, [s0, a0] = P.q[P.i], ck = P.r + '/' + s0 + ':' + a0, url = src.url;
+        (async () => { try { if (!tailCache.has(ck)) tailCache.set(ck, await tailOf(await fetchBlob(url))); const t = tailCache.get(ck); if (t && A[k]._key === kk) { A[k]._tail = t; if (k === cur) armTail(); } } catch (e) { } })();
+      }
+    }
     tryList = audio()._tries || []; tryIdx = 0;
     const [s, a, isBasmala] = P.q[P.i];
     highlight(isBasmala ? null : [s, a]); bar(); mediaInfo();
   }
   function finish() { P.playing = false; bar(); highlight(null); keep(false); const f = P.onEnd; P.onEnd = null; f && f(); }
+  // الانتقال للآية التالية (أو إعادة الحالية للتكرار): يستدعيه onended، أو مؤقّت بداية الصمت في القارئ المتصل
+  let tailTimer = 0;
+  function nextAyah(x) {
+    if (x._done) return; x._done = true; clearTimeout(tailTimer);
+    if (--P.repLeft > 0 && !P.q[P.i][2]) { x._done = false; x.currentTime = 0; x.play().catch(() => { }); return; }
+    if (P.i + 1 < P.q.length) { P.i++; P.repLeft = P.rep; advance(); } else finish();
+  }
+  function armTail() {
+    clearTimeout(tailTimer);
+    const x = audio();
+    if (!P.gapless || P.stopped || !x._tail || x._done || x.paused || silent(x)) return;
+    if (P.i + 1 >= P.q.length && P.repLeft <= 1) return;   // آخر آية: تُترك لنهايتها الطبيعية
+    const ms = Math.max(0, (x._tail - x.currentTime) / (x.playbackRate || 1) * 1000);
+    tailTimer = setTimeout(() => { if (x === audio() && !x.paused && !x._done && x.currentTime >= x._tail - 0.08) nextAyah(x); else armTail(); }, ms + 5);
+  }
   async function advance() { await loadCur(); if (P.stopped) return; audio().play().catch(() => { }); }
   A.forEach(x => {
     x.onerror = () => {
@@ -156,14 +214,12 @@
       if (tryList.length && ++tryIdx < tryList.length) { const [s, a] = P.q[P.i]; x.src = srcUrl(rec(P.r).src[tryList[tryIdx]], s, a); x.play().catch(() => { }); return; }
       P.playing = false; bar(); APP.toast('تعذر تشغيل الصوت — تحقق من الإنترنت أو نزّل السورة للاستماع بدون إنترنت', 5000);
     };
-    x.onplaying = () => { if (x !== audio() || silent(x)) return; if (tryList.length) remember(P.r, tryList[tryIdx]); preload(); };
+    x.onplaying = () => { if (x !== audio() || silent(x)) return; if (tryList.length) remember(P.r, tryList[tryIdx]); preload(); armTail(); };
     x.onplay = () => { if (x === audio() && !silent(x)) { P.playing = true; bar(); notif(); } };
-    x.onpause = () => { if (x === audio() && !silent(x)) { P.playing = false; bar(); notif(); } };
-    x.onended = () => {
-      if (x !== audio() || P.stopped || !P.q.length || silent(x)) return;
-      if (--P.repLeft > 0 && !P.q[P.i][2]) { x.currentTime = 0; x.play().catch(() => { }); return; }
-      if (P.i + 1 < P.q.length) { P.i++; P.repLeft = P.rep; advance(); } else finish();
-    };
+    x.onpause = () => { if (x === audio() && !silent(x)) { clearTimeout(tailTimer); P.playing = false; bar(); notif(); } };
+    x.onended = () => { if (x !== audio() || P.stopped || !P.q.length || silent(x)) return; nextAyah(x); };
+    x.onseeked = () => { if (x === audio()) armTail(); };
+    x.ontimeupdate = () => { if (x === audio() && x._tail && !x._done && x.currentTime >= x._tail) nextAyah(x); };
   });
   // ملف صامت قصير: يُشغَّل فوراً عند اللمس ليسمح آيفون بالتشغيل بعد ذلك
   const SILENT = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';
@@ -177,6 +233,7 @@
   async function play(list, opts = {}) {
     unlock(); // يجب أن يسبق أي await
     let r = opts.reciter || (await DB.setting('reciter')) || P.r || 'husary';
+    P.gapless = (await DB.setting('gapless')) !== 'off';   // الافتراضي: متصل بلا فواصل
     if (rec(r).full) {
       // قارئ بالسورة كاملة: يصلح للاستماع إلى سورة من أولها، لا لآيات متفرقة ولا للتكرار والتسميع
       const whole = list.length && list[0][1] === 1 && !opts.onEnd && !(opts.rep > 1);
@@ -240,6 +297,7 @@
       <span class="qa-now">🔊 ${bs ? 'البسملة' : 'سورة ' + esc(AR.SURAHS[s - 1]) + ' ' + AR.toArabicDigits(a)}</span>
       ${reciterSelect(P.r, 'data-a="rc" class="qa-rc" title="القارئ"')}
       <label class="muted">تكرار <select data-a="rep">${[1, 2, 3, 5, 7, 10].map(n => `<option ${n === P.rep ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
+      <label class="muted" title="يقصّ الصمت بين الآيات ليكون التلاوة متصلة"><input type="checkbox" data-a="gap" ${P.gapless ? 'checked' : ''}> متصل</label>
       <button class="btn sm" data-a="x" title="إيقاف">✕</button>
       ${P.q.length > 2 ? `<div class="lp-row"><input type="range" class="lp-pos" data-a="pos" min="0" max="${P.q.length - 1}" value="${P.i}" style="--p:${(100 * P.i / (P.q.length - 1)).toFixed(1)}%"><span class="lp-time muted">${AR.toArabicDigits(P.i + 1)} / ${AR.toArabicDigits(P.q.length)}</span></div>` : ''}`;
     b.querySelector('[data-a=prev]').onclick = () => step(-1);
@@ -249,12 +307,18 @@
     b.querySelector('[data-a=f5]').onclick = () => sk(5);
     b.querySelector('[data-a=tog]').onclick = toggle;
     b.querySelector('[data-a=x]').onclick = () => { P.q = []; stop(); };
+    b.querySelector('[data-a=gap]').onchange = e => setGapless(e.target.checked);
     b.querySelector('[data-a=rep]').onchange = e => { P.rep = P.repLeft = +e.target.value; };
     b.querySelector('[data-a=rc]').onchange = e => switchReciter(e.target.value);
     const pos = b.querySelector('[data-a=pos]');
     if (pos) { pos.oninput = () => { const t = b.querySelector('.lp-time'), q = P.q[+pos.value] || []; if (t) t.textContent = q[2] ? 'البسملة' : 'سورة ' + AR.SURAHS[q[0] - 1] + ' ' + AR.toArabicDigits(q[1]); }; pos.onchange = () => jump(+pos.value); }
   }
 
+  // تبديل الوضع أثناء التشغيل: الآية الجارية تكمل كما هي، والتالية تُجهَّز بالوضع الجديد
+  async function setGapless(on) {
+    P.gapless = !!on; await DB.setting('gapless', on ? 'on' : 'off');
+    clearTimeout(tailTimer); A.forEach((x, k) => { if (x !== audio()) x._key = ''; }); if (P.q.length) preload();
+  }
   const reciterSelect = (cur, attrs = '') => (cur = rec(cur).id, `<select ${attrs}>${[['old', 'القرّاء القدامى'], ['new', 'القرّاء المعاصرون'], ['full', 'بالسورة كاملة (استماع فقط)']].concat((APP.state && APP.state.reviewerUnlocked) || Object.keys(window.MY_QURAN || {}).length ? [['mine', 'الشيخ جمال السيد']] : []).map(([e, l]) => `<optgroup label="${l}">${RECITERS.filter(r => r.era === e).map(r => `<option value="${r.id}" ${r.id === cur ? 'selected' : ''}>${esc(r.n)}</option>`).join('')}</optgroup>`).join('')}</select>`);
 
   // ===== شاشة الاستماع =====
@@ -270,6 +334,7 @@
         <label>النطاق <select id="lsScope"><option value="surah">سورة</option><option value="juz" ${scope === 'juz' ? 'selected' : ''}>جزء</option><option value="all" ${scope === 'all' ? 'selected' : ''}>المصحف كاملاً</option></select></label>
         <select id="lsS"></select>
         <select id="lsJ" style="display:none">${JUZ.map((_, i) => `<option value="${i + 1}" ${+p.juz === i + 1 ? 'selected' : ''}>الجزء ${AR.toArabicDigits(i + 1)}</option>`).join('')}</select>
+        <label id="lsGapL" title="يقصّ الصمت في نهاية كل آية فتتصل التلاوة">التشغيل <select id="lsGap"><option value="on">متصل بلا فواصل</option><option value="off">آية بآية كما سُجّلت</option></select></label>
         <label id="lsRepL">تكرار الآية <select id="lsRep">${[1, 2, 3, 5, 7, 10].map(n => `<option>${n}</option>`).join('')}</select></label>
       </div>
       <div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap">
@@ -288,7 +353,7 @@
     const fillS = () => { const have = new Set(surahsOf(R())), cur2 = +$('#lsS').value || +p.s || 1; $('#lsS').innerHTML = AR.SURAHS.map((n, i) => have.has(i + 1) ? `<option value="${i + 1}" ${cur2 === i + 1 ? 'selected' : ''}>${AR.toArabicDigits(i + 1)}. ${esc(n)}</option>` : '').join(''); };
     const list = () => $('#lsScope').value === 'all' ? Array.from({ length: 114 }, (_, i) => i + 1).flatMap(surahAyat) : $('#lsScope').value === 'juz' ? juzAyat(+$('#lsJ').value) : surahAyat(+$('#lsS').value);
     const surahList = () => { const have = new Set(surahsOf(R())); return [...new Set(list().map(x => x[0]))].filter(x => have.has(x)); };
-    const showScope = () => { const sc = $('#lsScope').value, mine = !!rec(R()).mine; $('#lsJ').style.display = sc === 'juz' ? '' : 'none'; $('#lsS').style.display = sc === 'surah' ? '' : 'none'; $('#lsRepL').style.display = isFull() ? 'none' : ''; $('#lsOpen').style.display = isFull() ? 'none' : ''; $('#lsDl').style.display = mine ? 'none' : ''; el.querySelector('.ls-full').style.display = mine ? 'none' : ''; if (mine) { $('#lsInfo').textContent = 'تلاوتك المسجّلة على هذا الجهاز — سجّل من «تسجيل المكتبة بصوتي ← المصحف بصوتي»'; return; } info(); };
+    const showScope = () => { const sc = $('#lsScope').value, mine = !!rec(R()).mine; $('#lsJ').style.display = sc === 'juz' ? '' : 'none'; $('#lsS').style.display = sc === 'surah' ? '' : 'none'; $('#lsRepL').style.display = isFull() ? 'none' : ''; $('#lsGapL').style.display = isFull() ? 'none' : ''; $('#lsOpen').style.display = isFull() ? 'none' : ''; $('#lsDl').style.display = mine ? 'none' : ''; el.querySelector('.ls-full').style.display = mine ? 'none' : ''; if (mine) { $('#lsInfo').textContent = 'تلاوتك المسجّلة على هذا الجهاز — سجّل من «تسجيل المكتبة بصوتي ← المصحف بصوتي»'; return; } info(); };
     const info = async () => {
       if (isFull()) { const L = surahList(), n = await storedSurahs(R(), L); $('#lsInfo').textContent = `${AR.toArabicDigits(L.length)} سورة — منزَّل منها ${AR.toArabicDigits(n)}` + (L.length && n === L.length ? ' ✔ تعمل بدون إنترنت' : ''); }
       else { const L = list(), n = await stored(R(), L); $('#lsInfo').textContent = `${AR.toArabicDigits(L.length)} آية — منزَّل منها ${AR.toArabicDigits(n)}` + (n === L.length ? ' ✔ تعمل بدون إنترنت' : ''); }
@@ -323,6 +388,8 @@
     };
     $('#lsDl').onclick = e => runDl(e.currentTarget, false);
     $('#lsAll').onclick = async e => { if (busy) { cancelDl = true; return; } if (!(await APP.ask(`تنزيل المصحف كاملاً بصوت «${rec(R()).n}» (${sizeOf(R())} تقريباً)؟ يُفضَّل أن تكون على واي فاي.`))) return; runDl(e.currentTarget, true); };
+    DB.setting('gapless').then(v => { $('#lsGap').value = v === 'off' ? 'off' : 'on'; });
+    $('#lsGap').onchange = e => setGapless(e.target.value === 'on');
     fillS(); showScope(); store();
   };
 
@@ -346,5 +413,5 @@
     el.querySelectorAll('[data-r]').forEach(b => b.onclick = async () => { const r = all[+b.dataset.r]; if (NAT && !r.ext) { if (b.classList.contains('on')) { await NAT.stopRadio(); } else { if (window.MEDIA) MEDIA.claim('radio-native'); await NAT.playRadio({ url: r.url, title: r.n }).catch(e => APP.toast('تعذّر تشغيل الإذاعة: ' + (e.message || e))); APP.toast('📻 جارٍ الاتصال بـ' + r.n + ' — تتحكم فيها من الإشعار', 3500); } setTimeout(paint, 400); return; } if (r.ext) { const a = document.createElement('a'); a.href = r.ext; a.target = '_blank'; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove(); return; } LP.play([{ title: r.n, sub: 'بث مباشر', url: r.url, live: true }], { name: 'radio', icon: '📻' }); });
   };
 
-  window.QA = { RECITERS, JUZ, COUNTS, juzAyat, surahAyat, juzOf, play, stop, P, reciterSelect, stored, download, rec, playFull, surahsOf, RADIOS };
+  window.QA = { silenceTail, setGapless, RECITERS, JUZ, COUNTS, juzAyat, surahAyat, juzOf, play, stop, P, reciterSelect, stored, download, rec, playFull, surahsOf, RADIOS };
 })();
