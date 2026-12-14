@@ -23,8 +23,12 @@ jobs:
           node-version: 20
       - name: تثبيت الأدوات
         run: npm install --no-audit --no-fund
+      - name: رقم الإصدار (نفس رقم تطبيق أندرويد ليتطابق الاسمان)
+        id: ver
+        shell: bash
+        run: echo "v=$(node -p "require('./mobile/package.json').version")" >> "$GITHUB_OUTPUT"
       - name: بناء ملف التثبيت
-        run: npm run dist
+        run: npm run dist -- -c.extraMetadata.version=${{ steps.ver.outputs.v }}
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: false
       - name: رفع ملف التثبيت
@@ -38,3 +42,26 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           files: dist/*.exe
+      - name: نشر في صفحة الإصدارات (رابط تحميل مباشر)
+        if: github.event_name != 'release' && github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: windows-latest
+          overwrite_files: true
+          name: نسخة ويندوز — آخر نسخة
+          body: |
+            «زاد الأسرة المسلمة» لويندوز — يعمل بدون إنترنت بعد التثبيت.
+            طريقة التثبيت: نزّل ملف maktaba-sunnah-setup ثم شغّله.
+            إن ظهرت رسالة «Windows protected your PC» فاضغط «مزيد من المعلومات» ثم «تشغيل على أي حال»؛ تظهر لأن الملف غير موقّع رقميًا.
+          files: dist/*.exe
+          make_latest: false
+      - name: تنظيف (يبقى آخر 3 نسخ في الإصدارات)
+        if: github.event_name != 'release' && github.ref == 'refs/heads/main'
+        shell: bash
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          R="$GITHUB_REPOSITORY"
+          gh release view windows-latest --repo "$R" --json assets --jq '.assets[].name' \
+            | grep -E '^maktaba-sunnah-setup-[0-9.]+\.exe$' \
+            | sed -E 's/^maktaba-sunnah-setup-([0-9.]+)\.exe$/\1/' | sort -uV | head -n -3 \
+            | while read v; do gh release delete-asset windows-latest "maktaba-sunnah-setup-$v.exe" --repo "$R" -y 2>/dev/null && echo "حُذف $v" || true; done
