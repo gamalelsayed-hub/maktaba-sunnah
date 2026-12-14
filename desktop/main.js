@@ -51,6 +51,21 @@ ipcMain.handle('fetch-bin', async (_e, url) => {
   return new Uint8Array(await res.arrayBuffer());
 });
 
+// فحص التحديث: رقم النسخة الحالية، وأحدث ملفات صفحة الإصدارات (من مستودع البرنامج فقط)، وفتح رابط التنزيل في المتصفح
+const REPO = 'https://github.com/gamalelsayed-hub/maktaba-sunnah/';
+const REL_API = 'https://api.github.com/repos/gamalelsayed-hub/maktaba-sunnah/releases/tags/windows-latest';
+ipcMain.handle('app-version', () => app.getVersion());
+ipcMain.handle('latest-release', async () => {
+  const res = await net.fetch(REL_API, { headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'zad-usra-desktop' } });
+  if (!res.ok) throw new Error('المصدر رد بخطأ ' + res.status);
+  const d = await res.json();
+  return (d.assets || []).map(a => ({ name: String(a.name), url: String(a.browser_download_url), size: Number(a.size) || 0 }));
+});
+ipcMain.handle('open-external', (_e, url) => {
+  if (typeof url !== 'string' || !url.startsWith(REPO)) throw new Error('رابط غير مسموح');
+  return shell.openExternal(url);
+});
+
 function buildMenu() {
   const go = hash => () => win && win.webContents.executeJavaScript(`location.hash = ${JSON.stringify(hash)}`);
   Menu.setApplicationMenu(Menu.buildFromTemplate([
