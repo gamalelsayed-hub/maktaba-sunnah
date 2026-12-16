@@ -28,7 +28,7 @@ jobs:
         shell: bash
         run: echo "v=$(node -p "require('./mobile/package.json').version")" >> "$GITHUB_OUTPUT"
       - name: بناء ملف التثبيت
-        run: npm run dist -- -c.extraMetadata.version=${{ steps.ver.outputs.v }}
+        run: npm run dist -- --config.extraMetadata.version=${{ steps.ver.outputs.v }}
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: false
       - name: رفع ملف التثبيت
