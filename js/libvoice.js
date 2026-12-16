@@ -152,6 +152,20 @@
     throw new Error('صيغة ضغط غير مدعومة');
   }
   const typeOfExt = f => /\.ogg$/.test(f) ? 'audio/ogg' : /\.m4a$/.test(f) ? 'audio/mp4' : /\.mp3$/.test(f) ? 'audio/mpeg' : /\.wav$/.test(f) ? 'audio/wav' : 'audio/webm';
+  // مقاطع الأطفال والتعلّم تُحفظ في مخزن LEARN منفصل؛ هذه الدوال تتعرّف على مفاتيحها وتعيد ما حُفظ في غير مكانه
+  const kidsKeys = () => new Set(window.LEARN && LEARN.clips ? LEARN.clips().map(c => c.key) : []);
+  async function repairKids() {
+    const kk = kidsKeys(); if (!kk.size || !window.LEARN || !LEARN.VS) return 0;
+    const lost = (await VS.every().catch(() => [])).filter(r => kk.has(r.id)); let n = 0;
+    for (const r of lost) {
+      try {
+        const ko = await LEARN.VS.get(r.id).catch(() => null);
+        if (!ko || (ko.at || 0) < (r.at || 0)) await LEARN.VS.put(r.id, new Blob([r.blob], { type: r.type || (r.blob && r.blob.type) || 'audio/webm' }));
+        if (await LEARN.VS.get(r.id)) { await VS.del(r.id); n++; }
+      } catch (e) { }
+    }
+    return n;
+  }
   async function importFiles(files) {
     let added = 0, kept = 0;
     for (const file of files) {
@@ -162,6 +176,13 @@
       const items = idx.items || Object.fromEntries(Object.entries(idx.files || {}).map(([id, f]) => [id, { f, b: idx.book, s: 0, at: 0 }]));
       for (const [id, m] of Object.entries(items)) {
         const ent = z[m.f]; if (!ent) continue;
+        const kk = kidsKeys();
+        if (kk.has(id)) {   // مقطع من «الأطفال والتعلّم»: مكانه مخزن الأطفال لا مخزن الكتب
+          const ko = await LEARN.VS.get(id).catch(() => null);
+          if (ko && (ko.at || 0) >= (m.at || 0)) { kept++; continue; }
+          const kd = await inflate(ent), kt = m.t || typeOfExt(m.f);
+          await LEARN.VS.put(id, new Blob([kd], { type: kt })); added++; continue;
+        }
         const old = await VS.get(id).catch(() => null);
         if (old && (old.at || 0) >= (m.at || 0)) { kept++; continue; }   // الأحدث يبقى
         const data = await inflate(ent);
@@ -196,6 +217,7 @@
     if (!APP.state.reviewerUnlocked) { el.innerHTML = '<div class="warn">هذه الصفحة لصاحب التطبيق فقط.</div>'; return; }
     if (!APP.state.reviewerUnlocked) { el.innerHTML = '<div class="card">هذه الشاشة للمراجع العلمي فقط.</div>'; return; }
     const cat = bookId && bookId.startsWith('c:') ? bookId.slice(2) : null;
+    if (!bookId || cat) { const fixed = await repairKids().catch(() => 0); if (fixed) APP.toast('✔ أُعيد ' + AD(fixed) + ' مقطعاً إلى قسم الأطفال والتعلّم', 6000); }
     if (bookId && !cat) return focus(el, bookId, startId ? decodeURIComponent(startId) : null);
     const s = await stats();
     const books = Object.values(APP.state.books).filter(b => b.type !== 'quran');
