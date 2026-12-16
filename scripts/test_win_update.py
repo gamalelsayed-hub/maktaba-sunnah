@@ -3,7 +3,7 @@
 import functools, http.server, os, socketserver, sys, threading, time
 from playwright.sync_api import sync_playwright
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
-PORT = 8795
+PORT = 8808
 class Q(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
 srv = socketserver.TCPServer(('127.0.0.1', PORT), functools.partial(Q, directory=ROOT)); srv.allow_reuse_address = True
@@ -23,6 +23,9 @@ with sync_playwright() as p:
     for _ in range(120):
         if pg.evaluate("!!(window.UPDATER && window.DB && window.APP)"): break
         time.sleep(1)
+    for _ in range(90):
+        if pg.evaluate("Object.keys(APP.state.books||{}).length>0"): break
+        time.sleep(1)
     time.sleep(1.5)
     check(pg.evaluate("UPDATER.desk && UPDATER.can"), 'UPDATER لا يتعرف على ويندوز')
     try:
@@ -30,7 +33,9 @@ with sync_playwright() as p:
     except Exception: pass   # نافذة اختيار نوع العرض عند أول فتح
     pg.evaluate("location.hash='#/settings'"); pg.wait_for_selector('#chkUp', timeout=15000)
     check('1.62.45' in (pg.text_content('#appVer') or '') or pg.wait_for_function("document.querySelector('#appVer').textContent.includes('1.62.45')") is not None, 'رقم النسخة الحالية لا يظهر')
-    pg.click('#chkUp', timeout=8000); pg.wait_for_selector('#upGo', timeout=10000)
+    # الفحص اليومي التلقائي قد يعرض النافذة وحده؛ وإلا نضغط الزر يدوياً
+    try: pg.wait_for_selector('#upGo', timeout=4000)
+    except Exception: pg.click('#chkUp', timeout=8000); pg.wait_for_selector('#upGo', timeout=10000)
     txt = pg.evaluate("document.body.innerText")
     check('1.62.46' in txt and 'Windows protected your PC' in txt, 'نافذة النسخة الجديدة ناقصة')
     pg.click('#upGo'); time.sleep(0.5)

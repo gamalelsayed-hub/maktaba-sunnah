@@ -2054,7 +2054,9 @@ small { font-size: 12px; }
 .zd-circle { touch-action: none; }
 /* ⏬ التمرير التلقائي لكل القراءات */
 .as-box { position: fixed; inset-inline-end: 10px; bottom: calc(150px + var(--sab, 0px)); z-index: 37; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
-.as-bar { display: flex; gap: 6px; }
+.as-bar { display: flex; gap: 6px; touch-action: none; }
+.as-box.as-moved { inset-inline-end: auto; align-items: flex-start; }
+.as-bar button { touch-action: none; user-select: none; -webkit-user-select: none; }
 .as-main, .as-gear { width: 46px; height: 46px; border-radius: 50%; border: 1px solid var(--line); background: var(--panel); font-size: 20px; cursor: pointer; box-shadow: 0 3px 10px rgba(0,0,0,.2); }
 .as-main { background: var(--brand); color: #fff; border-color: var(--brand); }
 .as-gear { width: 36px; height: 36px; font-size: 15px; align-self: center; opacity: .85; }

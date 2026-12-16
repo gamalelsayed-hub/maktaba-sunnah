@@ -66,7 +66,7 @@
     const sync = () => { rng.value = S.speed; q('.as-res').value = S.resume; q('.as-keep').checked = S.keepOn; q('.as-end').checked = S.stopEnd; ui(); };
     const setSp = v => { S.speed = Math.max(5, Math.min(200, Math.round(v))); save(); sync(); };
     q('.as-main').onclick = () => { if (on) stop(); else { box.classList.remove('open'); start(); } };
-    q('.as-gear').onclick = () => { box.classList.toggle('open'); sync(); };
+    q('.as-gear').onclick = () => { box.classList.toggle('open'); sync(); setTimeout(() => box._clamp && box._clamp(), 0); };
     box.querySelectorAll('[data-d]').forEach(b => b.onclick = () => setSp(S.speed + +b.dataset.d));
     box.querySelectorAll('[data-v]').forEach(b => b.onclick = () => setSp(+b.dataset.v));
     rng.oninput = () => setSp(+rng.value);
@@ -74,6 +74,38 @@
     q('.as-keep').onchange = e => { S.keepOn = e.target.checked; save(); };
     q('.as-end').onchange = e => { S.stopEnd = e.target.checked; save(); };
     sync();
+    // سحب الأيقونة إلى أي مكان (يُحفظ الموضع): اسحب الزر الأخضر أو ⚙️، والنقرة القصيرة تعمل كالمعتاد
+    const PK = 'auto-read-pos', bar = q('.as-bar');
+    const clamp = () => {
+      if (!box.classList.contains('as-moved')) return;
+      const w = box.offsetWidth, h = box.offsetHeight, vw = window.innerWidth, vh = window.innerHeight;
+      let l = parseFloat(box.style.left) || 0, b = parseFloat(box.style.bottom) || 0;
+      l = Math.max(4, Math.min(vw - w - 4, l)); b = Math.max(4, Math.min(vh - h - 4, b));
+      box.style.left = l + 'px'; box.style.bottom = b + 'px';
+    };
+    const place = (l, b) => { box.classList.add('as-moved'); box.style.left = l + 'px'; box.style.bottom = b + 'px'; clamp(); };
+    try { const sv = JSON.parse(localStorage.getItem(PK) || 'null'); if (sv && isFinite(sv.l) && isFinite(sv.b)) place(sv.l, sv.b); } catch (e) { }
+    let dg = null, moved = false;
+    bar.addEventListener('pointerdown', e => {
+      if (e.button) return;
+      const r = box.getBoundingClientRect();
+      dg = { x: e.clientX, y: e.clientY, l: r.left, b: window.innerHeight - r.bottom, id: e.pointerId }; moved = false;
+    });
+    window.addEventListener('pointermove', e => {
+      if (!dg || e.pointerId !== dg.id) return;
+      const dx = e.clientX - dg.x, dy = e.clientY - dg.y;
+      if (!moved && Math.hypot(dx, dy) < 8) return;
+      if (!moved) { moved = true; box.classList.remove('open'); }
+      place(dg.l + dx, dg.b - dy);
+    });
+    const endDrag = e => {
+      if (!dg) return; const was = moved; dg = null;
+      if (was) { try { localStorage.setItem(PK, JSON.stringify({ l: parseFloat(box.style.left), b: parseFloat(box.style.bottom) })); } catch (x) { } box._dragged = Date.now(); }
+    };
+    window.addEventListener('pointerup', endDrag); window.addEventListener('pointercancel', endDrag);
+    // نمنع النقرة التي تعقب السحب من تشغيل/إيقاف التمرير
+    bar.addEventListener('click', e => { if (box._dragged && Date.now() - box._dragged < 400) { e.stopImmediatePropagation(); e.preventDefault(); } }, true);
+    box._clamp = clamp; window.addEventListener('resize', clamp);
   }
   const refresh = () => { build(); ui(); };
   window.addEventListener('hashchange', () => { if (on) stop(); setTimeout(refresh, 600); });
