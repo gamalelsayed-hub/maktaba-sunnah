@@ -2,7 +2,7 @@
 (٢) سحب أيقونة التمرير التلقائي وحفظ موضعها دون تشغيل التمرير. التشغيل من جذر المستودع."""
 import functools, http.server, os, socketserver, sys, threading, time
 from playwright.sync_api import sync_playwright
-ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'); PORT = 8804
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'); PORT = 8810
 class Q(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
 socketserver.TCPServer.allow_reuse_address = True
