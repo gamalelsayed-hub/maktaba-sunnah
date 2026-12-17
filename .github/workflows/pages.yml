@@ -6,7 +6,7 @@ name: نشر نسخة الويب
 on:
   push:
     branches: [main]
-    paths: ['index.html', 'sw.js', 'manifest.webmanifest', 'privacy.html', 'css/**', 'js/**', 'data/**', 'fonts/**', 'icons/**', 'img/**', 'audio/**', '.github/workflows/pages.yml']
+    paths: ['index.html', 'sw.js', 'manifest.webmanifest', 'privacy.html', 'css/**', 'js/**', 'data/**', 'fonts/**', 'icons/**', 'img/**', 'audio/**', 'voices/**', '.github/workflows/pages.yml']
   workflow_dispatch:
 
 permissions:
@@ -29,7 +29,8 @@ jobs:
       - name: تجهيز ملفات الموقع
         run: |
           mkdir site
-          cp -r index.html sw.js manifest.webmanifest privacy.html css js data icons fonts img audio site/
+          mkdir -p voices
+          cp -r index.html sw.js manifest.webmanifest privacy.html css js data icons fonts img audio voices site/
           cp دليل-البرنامج.md site/ || true
           touch site/.nojekyll
       - uses: actions/configure-pages@v5

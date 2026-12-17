@@ -190,6 +190,10 @@
     const rec = key && await VS.get(key).catch(() => null);
     if (my !== gen) return;
     if (rec && rec.blob) { curUrl = URL.createObjectURL(rec.blob); return playUrl(curUrl, my); }
+    // تسجيل حيّ منشور على الإنترنت (يتقدّم على المرفق مع التطبيق لأنه الأحدث)
+    const lv = key && window.VOICES && await VOICES.blob(key).catch(() => null);
+    if (my !== gen) return;
+    if (lv) { curUrl = URL.createObjectURL(lv); return playUrl(curUrl, my); }
     const f = key && window.LEARN_AUDIO && LEARN_AUDIO[key];
     if (f) return playUrl('audio/learn/' + f, my);
     // مؤقتاً حتى يُسجَّل المقطع بصوت بشري: صوت الجهاز (أوضح صوت عربي متاح). التسجيل يحل محله تلقائياً
