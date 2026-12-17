@@ -262,6 +262,7 @@
           <button class="btn" data-imp>📥 استيراد تسجيلات</button>
           ${allRecs.length ? `<button class="btn" data-expall>🗂️ نسخة كاملة (${AD(allRecs.length)})</button>` : ''}
         </div></div>
+      ${window.VOICES ? VOICES.cardHtml((await VOICES.pending().catch(() => [])).length) : ''}
       <details class="card"><summary><b>نصائح للتسجيل</b></summary><ul style="margin:6px 0;line-height:1.9">
         <li>غرفة هادئة، والجوال على بُعد شبر من فمك، وبنفس الوضع كل مرة.</li>
         <li>اقرأ النص لنفسك مرة قبل التسجيل، خاصة الأسانيد والأعلام.</li>
@@ -289,6 +290,7 @@
     el.querySelector('[data-expnew]').onclick = run(() => exportNew());
     const ea = el.querySelector('[data-expall]'); if (ea) ea.onclick = run(() => exportAll());
     el.querySelector('[data-imp]').onclick = () => pickAndImport(() => APP.rerender());
+    if (window.VOICES) VOICES.bind(el, () => APP.rerender());
   };
 
   // ---------- الشاشة: التسجيل المتتابع ----------
